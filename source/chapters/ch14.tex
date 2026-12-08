@@ -1,0 +1,299 @@
+\chapter{GRH Beyond Dirichlet \texorpdfstring{$L$}{L}-Functions}
+
+The fifth entry on the canonical list is the only one labelled \emph{Open}: the
+generalised Riemann hypothesis beyond Dirichlet $L$-functions. This chapter proves
+no theorem. Its contribution is a map: exactly what the machine-checked Dirichlet
+result settles, exactly what it does not, and what a formalisation of the next case
+would have to build before it could state anything at all.
+
+The distinction matters because ``beyond Dirichlet'' is not one step but two, and
+they are independent. The first is \emph{holomorphy}: showing that an $L$-function
+attached to a representation is an entire function. The second is \emph{zero
+location}: showing that its zeros in the critical strip lie on the line
+$\operatorname{Re} s = 1/2$. A formalisation can settle the second for a class of
+$L$-functions whose holomorphy is already classical. It cannot shortcut the first.
+
+\section{What the verified result says}
+
+Fix a positive integer $q$. A \emph{Dirichlet character modulo $q$} is a
+group homomorphism
+\[
+  \chi : (\mathbb{Z}/q\mathbb{Z})^\times \longrightarrow \mathbb{C}^\times
+\]
+extended to $\mathbb{Z}$ by setting $\chi(n) = 0$ whenever $\gcd(n,q) > 1$. Its
+\emph{Dirichlet $L$-function} is
+\[
+  L(s,\chi) \;=\; \sum_{n=1}^{\infty} \frac{\chi(n)}{n^s},
+  \qquad \operatorname{Re} s > 1,
+\]
+which converges absolutely in that half-plane, admits an Euler product
+$L(s,\chi) = \prod_p (1 - \chi(p)p^{-s})^{-1}$, and extends meromorphically to
+$\mathbb{C}$: entire for $\chi \neq 1$, and with a simple pole at $s=1$ for the
+trivial character, where $L(s,1) = \zeta(s)$.
+
+A \emph{nontrivial zero} of $L(s,\chi)$ is a zero $\rho$ with
+$0 < \operatorname{Re}\rho < 1$. This is the same convention used by the
+two-thirds formalisation in Chapter 8, where
+\code{IsNontrivialZero} is defined as
+\code{riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1}; the
+generalisation from $\zeta$ to $L(s,\chi)$ changes only the function.
+
+\begin{definition}
+The \emph{generalised Riemann hypothesis for Dirichlet $L$-functions} is the
+assertion that for every $q \geq 1$ and every Dirichlet character $\chi$ modulo
+$q$, every nontrivial zero $\rho$ of $L(s,\chi)$ satisfies
+$\operatorname{Re}\rho = 1/2$.
+\end{definition}
+
+That is the statement the previous volume audits, and it is what the Lean artefact
+delivers. Nothing in that artefact mentions a representation of a Galois group, a
+number field other than $\mathbb{Q}$, or an $L$-function of rank greater than one.
+
+\section{What it gives: the abelian case}
+
+The verified statement has a genuine consequence that is worth stating precisely,
+because it is the largest class of $L$-functions it reaches.
+
+Let $K$ be a number field. Its \emph{Dedekind zeta function} is
+\[
+  \zeta_K(s) \;=\; \sum_{I} \frac{1}{N(I)^s}
+  \;=\; \prod_{p} \bigl(1 - N(p)^{-s}\bigr)^{-1},
+  \qquad \operatorname{Re} s > 1,
+\]
+where the sum runs over nonzero integral ideals $I$ of the ring of integers of $K$,
+$N(I)$ is the absolute norm, and the product runs over prime ideals. It extends
+meromorphically to $\mathbb{C}$ with a single simple pole at $s=1$.
+
+\begin{definition}
+An extension $K/\mathbb{Q}$ is \emph{abelian} if it is Galois and its Galois group
+$\operatorname{Gal}(K/\mathbb{Q})$ is abelian.
+\end{definition}
+
+The bridge is Kronecker--Weber: every finite abelian extension of $\mathbb{Q}$ is
+contained in a cyclotomic field $\mathbb{Q}(\zeta_q)$ for some $q$. Consequently
+$\operatorname{Gal}(K/\mathbb{Q})$ is a quotient of
+$(\mathbb{Z}/q\mathbb{Z})^\times \cong
+\operatorname{Gal}(\mathbb{Q}(\zeta_q)/\mathbb{Q})$, and therefore every
+character of $\operatorname{Gal}(K/\mathbb{Q})$ is a Dirichlet character modulo
+$q$. Artin formalism then gives the factorisation
+\[
+  \zeta_K(s) \;=\; \prod_{\chi \in \operatorname{Gal}(K/\mathbb{Q})^\wedge}
+  L(s,\chi),
+\]
+the product running over the character group of
+$\operatorname{Gal}(K/\mathbb{Q})$, each factor being a Dirichlet $L$-function
+modulo $q$.
+
+\begin{proposition}
+Assume the generalised Riemann hypothesis for Dirichlet $L$-functions. Then for
+every abelian extension $K/\mathbb{Q}$, every nontrivial zero of $\zeta_K$ lies on
+the line $\operatorname{Re} s = 1/2$.
+\end{proposition}
+
+\begin{proof}
+By the factorisation above, the zeros of $\zeta_K$ in the strip
+$0 < \operatorname{Re} s < 1$ are, with multiplicity, the union of the zeros of
+the factors $L(s,\chi)$ in that strip. Each factor's zeros there lie on
+$\operatorname{Re} s = 1/2$ by hypothesis. The union of sets on that line lies on
+that line.
+\end{proof}
+
+Two consequences follow. First, the verified result gives the generalised Riemann
+hypothesis for the Dedekind zeta function of every abelian extension of
+$\mathbb{Q}$ --- every quadratic field, every cyclotomic field, every abelian
+extension of any degree. Second, it gives the generalised Riemann hypothesis for
+every \emph{one-dimensional} Artin $L$-function over $\mathbb{Q}$, because over
+$\mathbb{Q}$ those are exactly the Dirichlet $L$-functions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-frontier.png}
+\caption{What the machine-checked Dirichlet result reaches. The verified region is
+the one-dimensional, abelian case over $\mathbb{Q}$; the Dedekind zeta functions of
+abelian extensions of $\mathbb{Q}$ follow from it by Artin formalism and
+Kronecker--Weber. Everything outside that region --- non-abelian extensions,
+one-dimensional Artin $L$-functions over fields other than $\mathbb{Q}$, and
+$L$-functions of rank two and higher --- is untouched.}
+\label{fig:frontier}
+\end{figure}
+
+\section{What it does not give}
+
+The boundary is sharp, and it is worth being blunt about each piece of it.
+
+\textbf{Non-abelian extensions.} For $K/\mathbb{Q}$ Galois with group $G$, Artin
+formalism reads
+\[
+  \zeta_K(s) \;=\; \prod_{\rho \in \operatorname{Irr}(G)} L(s,\rho)^{\dim \rho}.
+\]
+When $G$ is non-abelian it has irreducible representations of dimension at least
+two, and the corresponding $L(s,\rho)$ are not Dirichlet $L$-functions. Nothing in
+the verified result constrains their zeros.
+
+\textbf{The converse fails.} Even the assertion that every $\zeta_K$ has all its
+nontrivial zeros on the critical line would not imply the same for each individual
+Artin $L$-function. The identity above exhibits $\zeta_K$ only as a \emph{product}
+of the $L(s,\rho)$; a zero of one factor may be cancelled by a pole of another. That
+cancellation is not a pathology but the expected behaviour, because the holomorphy
+of $L(s,\rho)$ for higher-dimensional $\rho$ is exactly Artin's conjecture, which is
+open. So the two statements are not equivalent, and the direction that is proved is
+the weaker one.
+
+\textbf{One-dimensional $L$-functions over other base fields.} This is the subtlest
+point and the easiest to get wrong. Over a number field $K \neq \mathbb{Q}$, a
+one-dimensional Artin $L$-function is a \emph{Hecke $L$-function}: if
+$\psi$ is a Hecke character of $K$ --- a continuous character of the idele class
+group of $K$, trivial on $K^\times$ --- then
+\[
+  L_K(s,\psi) \;=\; \prod_{p}
+  \bigl(1 - \psi(p)\,N(p)^{-s}\bigr)^{-1}
+\]
+over the prime ideals at which $\psi$ is unramified. These are one-dimensional
+objects, and they are \emph{not} Dirichlet $L$-functions. The verified result says
+nothing about them. Being one-dimensional is not the dividing line; being
+one-dimensional \emph{over $\mathbb{Q}$} is.
+
+\textbf{Rank two and higher.} The $L$-function of an elliptic curve $E/\mathbb{Q}$
+is attached to a two-dimensional representation, and the verified result does not
+reach it. It does not reach it even in the complex-multiplication case, which is
+the closest one: if $E$ has complex multiplication by an order in an imaginary
+quadratic field $K$, then
+\[
+  L(E,s) \;=\; L_K(s,\psi)\,L_K(s,\overline{\psi})
+\]
+for a Hecke character $\psi$ of $K$. That is a product of Hecke $L$-functions over
+$K$, not of Dirichlet $L$-functions, so the verified theorem does not apply. The
+same obstruction covers all $L$-functions attached to automorphic forms on
+$\mathrm{GL}_n$ for $n \geq 2$.
+
+\begin{mythbox}
+The myth is that ``generalised Riemann hypothesis'' names a single statement that
+the Dirichlet case settles ``up to the non-abelian part''. It does not. The
+one-dimensional case over a base field other than $\mathbb{Q}$ is already outside
+the verified result, and it is not a non-abelian phenomenon at all --- it is a
+change of base field.
+\end{mythbox}
+
+\section{The two conjectures that would bridge the gap}
+
+Two classical conjectures sit between the verified case and the general one. They
+are logically distinct from each other and from the generalised Riemann hypothesis,
+and conflating them is the most common error in discussions of this area.
+
+\begin{definition}[Artin's conjecture]
+Let $K/\mathbb{Q}$ be Galois with group $G$, and let $\rho$ be a nontrivial
+irreducible complex representation of $G$. Then the Artin $L$-function $L(s,\rho)$
+is an entire function of $s$.
+\end{definition}
+
+Artin's conjecture is known in dimension one, where it is Dirichlet's theorem. It
+is known for dihedral representations, where the $L$-functions are Hecke
+$L$-functions of the quadratic subfield. It is known for two-dimensional
+representations with solvable image, as a consequence of Langlands' functoriality
+results, and in the icosahedral case as a consequence of Serre's modularity
+conjecture, proved by Khare and Wintenberger. In general it is open.
+
+\begin{definition}[Dedekind's conjecture]
+Let $K/\mathbb{Q}$ be Galois. Then the quotient
+\[
+  \frac{\zeta_K(s)}{\zeta(s)}
+\]
+is an entire function of $s$.
+\end{definition}
+
+Dedekind's conjecture is an immediate consequence of Artin's conjecture, since the
+quotient is the product of the $L(s,\rho)^{\dim\rho}$ over the nontrivial
+irreducibles. It is strictly weaker: it asserts only that the \emph{product} is
+entire, not that each factor is. Artin proved it for solvable
+$\operatorname{Gal}(K/\mathbb{Q})$, using Brauer's induction theorem to express the
+quotient in terms of Hecke $L$-functions of one-dimensional characters of
+subgroups, which are known to be entire. It remains open for non-solvable groups,
+the first case being the alternating group $A_5$.
+
+Now the point that matters for this book. Neither conjecture is a statement about
+where zeros lie. Artin's conjecture says an $L$-function has no poles; the
+generalised Riemann hypothesis says its zeros in the strip are on the line. The
+first is a prerequisite for the second to be well-posed in the form usually
+stated, and the second is much stronger. A formalisation of the general case would
+have to settle the definitional and holomorphy layer before it could even state the
+zero-location theorem in a way a kernel would accept.
+
+\section{Why the entry is listed as open}
+
+The canonical list records this problem as \emph{Open}. That label is correct, and
+the reason is worth stating in terms of what has been released.
+
+The verified artefact proves the Dirichlet case. Of the five Lean developments
+examined for this book --- the Jacobian counterexample in two independent
+developments, the two-thirds formalisation, the Euler formalisation, and the
+Navier--Stokes formalisation --- none states a generalised Riemann hypothesis for
+an $L$-function that is not a Dirichlet $L$-function. No released artefact
+addresses the non-abelian case, the change-of-base-field case, or the higher-rank
+case. So the status label reflects a genuine absence, not a gap in bookkeeping.
+
+\begin{takeaway}
+The machine-checked result reaches every Dedekind zeta function of an abelian
+extension of $\mathbb{Q}$, and every one-dimensional Artin $L$-function over
+$\mathbb{Q}$. It reaches nothing else: not non-abelian extensions, not Hecke
+$L$-functions over other base fields, not rank two. Those are three separate
+obstructions, not one.
+\end{takeaway}
+
+\section{What a formalisation would have to build first}
+
+The most useful thing this chapter can say is concrete: where the next
+formalisation would start, measured against what the Lean library actually
+contains today. The following was checked against the Mathlib revision pinned by
+the two-thirds project, commit
+\code{51e6992efd06126df61a496bebf8f49482a4e129}.
+
+\textbf{Present.} The Dirichlet side is mature. Dirichlet characters live in
+\code{Mathlib/NumberTheory/DirichletCharacter/}. The $L$-function is
+\code{DirichletCharacter.LFunction}, defined in
+\code{Mathlib/NumberTheory/LSeries/DirichletContinuation.lean} as
+\code{ZMod.LFunction χ s}. The classical nonvanishing theorem
+\code{DirichletCharacter.LFunction\_ne\_zero\_of\_one\_le\_re} --- nonvanishing on
+$\operatorname{Re} s \geq 1$, the input to the prime number theorem in arithmetic
+progressions --- is in \code{Mathlib/NumberTheory/LSeries/Nonvanishing.lean}, and
+\code{Mathlib/NumberTheory/LSeries/PrimesInAP.lean} builds on it. The zeros of the
+Riemann zeta function are packaged in
+\code{Mathlib/NumberTheory/LSeries/ZetaZeros.lean}, which proves that
+\code{riemannZetaZeros} is closed, is discrete, and meets every compact set in a
+finite set. That last lemma is precisely the finiteness fact the two-thirds
+formalisation needs for its counting function, and it is worth noticing that it
+comes from the library rather than from the project.
+
+\textbf{Present, but thin.} The Dedekind zeta function is defined in
+\code{Mathlib/NumberTheory/NumberField/DedekindZeta.lean} by Xavier Roblot as
+\begin{codeblock}
+dedekindZeta K s =
+  LSeries (fun n ↦ Nat.card {I : Ideal (𝓞 K) // absNorm I = n}) s
+\end{codeblock}
+with the residue at $s=1$ given by the class number formula. The file's own
+documentation lists exactly three results --- the definition, the residue, and the
+Dirichlet class number formula --- and its stated TODO is to generalise the
+construction. In particular the abelian factorisation
+$\zeta_K = \prod_\chi L(s,\chi)$ is not among them. So the implication proved in
+this chapter is not currently a theorem of the library; it is a theorem of
+mathematics that a formalisation would have to supply on top of what exists.
+
+\textbf{Absent.} There is no Artin $L$-function in Mathlib. The string
+\code{Artin} occurs in the library only in the sense of Artinian rings, Artinian
+schemes and Artinian Lie algebras. There is no Hecke $L$-function either: the only
+\code{Hecke} in the library is \code{Mathlib/NumberTheory/HeckeRing/Defs.lean},
+which concerns the Hecke ring, not Hecke $L$-functions. There is no
+\code{Mathlib/NumberTheory/LFunction/} directory at all. The library contains no
+$L$-function attached to a representation of an absolute Galois group.
+
+\begin{deeper}
+This is the sharpest illustration in the book of the point made in Chapter 2. The
+next case of the generalised Riemann hypothesis is not blocked by a hard proof. It
+is blocked, at the level of a formalisation, by the fact that the \emph{object} does
+not yet exist in the library. Someone must write the definition of an Artin
+$L$-function, or at least of a Hecke $L$-function, before a statement about its
+zeros can be given to a kernel. And a definition written by hand is exactly the
+kind of thing a kernel check cannot audit: the kernel will verify that the theorem
+about the definition is proved, and will say nothing about whether the definition
+is the standard one. The trust surface grows precisely where the mathematics is
+least settled.
+\end{deeper}

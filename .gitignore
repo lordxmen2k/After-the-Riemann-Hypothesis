@@ -6,8 +6,19 @@ lean/
 *.idx
 *.ilg
 *.ind
+*.lof
+*.lot
 source/generated.tex
 source/.wordcount
 build/__pycache__/
 *.pyc
 elan-init.sh
+_smoke*
+source/_smoke.tex
+.commitmsg
+
+# Downloaded primary sources and working clones. The papers are the
+# authors' own work and are not redistributed here; their identifiers are
+# recorded in research/source_ledger.md.
+research/raw/*
+!research/raw/zeta23_build.log

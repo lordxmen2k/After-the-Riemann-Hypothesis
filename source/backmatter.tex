@@ -5,22 +5,289 @@
 \chapter*{What's Next}
 \addcontentsline{toc}{chapter}{What's Next}
 
+Each of the four results in this book is waiting on something different, and the
+differences are worth stating in one place.
+
+\textbf{The Jacobian conjecture} is settled. A counterexample exists, three
+independent proof assistants have checked it, and no hypothesis is outstanding. The
+open work is mathematical rather than formal: Gao's tangent-sweep mechanism gives
+counterexamples in every dimension greater than two, and the natural question is
+what the full family of such maps looks like and how it relates to the classical
+structure theory of Keller maps.
+
+\textbf{The two-thirds theorem} is complete as a formalisation, and its
+formalisation proves more than the paper states --- the tightness of the rank-trace
+certificate is the clearest example. What remains is the second topic carried in
+the repository but not submitted: the six statements about the zeros of $\xi'$.
+Those are checked with the Comparator and are, in the repository's own words, not
+part of the Palomar submission.
+
+\textbf{The Euler singularity} is kernel-checked and not human-reviewed. The next
+step is not mathematical but editorial: a person reads the proof. The repository
+also records a host on which Lake could not run, and a fallback checker for that
+case; both deserve to be retired by a clean build on ordinary hardware.
+
+\textbf{Navier--Stokes} is the one that is genuinely blocked. The formal statement is
+conditional on a hypothesis whose discharge depends on a numerical certificate that
+has not been released, and on interval arithmetic that is not in the repository. Until
+the certificate is published, the chain cannot be closed by anyone outside the
+authors' group, and no amount of reading the Lean will change that. Releasing the
+certificate is the single highest-value action available here.
+
+\textbf{GRH beyond Dirichlet $L$-functions} is open in the ordinary mathematical
+sense, and the formal obstacle is a definitional one: the library has no Artin
+$L$-function and no Hecke $L$-function, so there is no object to state a theorem
+about. Chapter 14 sets out exactly what would have to be built.
+
 \chapter*{Glossary}
 \addcontentsline{toc}{chapter}{Glossary}
+
+Every term used in this book is defined where it is introduced. This glossary
+collects the ones that recur across chapters, with the formal definition rather
+than a gloss.
+
+\begin{description}[leftmargin=0.0in,labelindent=0in,itemsep=0.5em]
+
+\item[Artin $L$-function.] \idx{Artin L-function} Let $K/\mathbb{Q}$ be Galois with
+group $G$ and let $\rho$ be a complex representation of $G$. The Artin $L$-function
+$L(s,\rho)$ is the meromorphic function defined for $\operatorname{Re} s > 1$ by
+the Euler product over prime ideals of $K$ unramified in $K/\mathbb{Q}$, with local
+factor $\det(1 - \mathrm{Frob}_p N(p)^{-s} \mid V^{I_p})^{-1}$, where $V$ is the
+representation space of $\rho$ and $I_p$ the inertia group. Artin's conjecture is
+that $L(s,\rho)$ is entire when $\rho$ is nontrivial and irreducible.
+
+\item[Artin formalism.] \idx{Artin formalism} For $K/\mathbb{Q}$ Galois with group
+$G$, the identity $\zeta_K(s) = \prod_{\rho \in \mathrm{Irr}(G)} L(s,\rho)^{\dim \rho}$.
+
+\item[Challenge and solution.] \idx{challenge and solution} The discipline used by
+the projects in this book. A small file states each theorem with its proof replaced
+by \code{sorry}; a separate, larger development proves it. The first file is the
+trusted surface a reader audits; the second is not trusted and is checked against
+the first.
+
+\item[Comparator.] \idx{Comparator} The tool from the Palomar registry that checks a
+challenge/solution pair: that the statements are the same declaration, that only the
+permitted axioms are used, and that the proof replays through an independent kernel.
+
+\item[Craik--Criminale wave.] \idx{Craik-Criminale wave} An exact solution of the
+Euler equations in which the velocity field is a sum of a spatially uniform
+straining flow and a single plane wave whose wave vector is stretched by that flow.
+The vorticity is linear in the coordinates, which is what makes these waves usable
+as building blocks in a multi-scale construction.
+
+\item[Dedekind zeta function.] \idx{Dedekind zeta function} For a number field $K$,
+$\zeta_K(s) = \sum_I N(I)^{-s}$ over nonzero integral ideals $I$ of the ring of
+integers of $K$, with absolute norm $N(I)$; equivalently
+$\prod_p (1 - N(p)^{-s})^{-1}$ over prime ideals.
+
+\item[Dirichlet character.] \idx{Dirichlet character} A group homomorphism
+$\chi : (\mathbb{Z}/q\mathbb{Z})^\times \to \mathbb{C}^\times$, extended to
+$\mathbb{Z}$ by $\chi(n) = 0$ when $\gcd(n,q) > 1$.
+
+\item[Dirichlet $L$-function.] \idx{Dirichlet L-function}
+$L(s,\chi) = \sum_{n \geq 1} \chi(n) n^{-s}$ for $\operatorname{Re} s > 1$,
+continued meromorphically to $\mathbb{C}$.
+
+\item[Fibre.] \idx{fibre} For a map $F : X \to Y$ and $y \in Y$, the fibre over $y$
+is the set $F^{-1}(y)$ of points mapping to $y$. A counterexample to the Jacobian
+conjecture is a Keller map with a fibre containing more than one point.
+
+\item[Jacobian determinant.] \idx{Jacobian determinant} For a polynomial map
+$F = (F_1, \dots, F_n) : K^n \to K^n$, the determinant of the matrix
+$(\partial F_i / \partial x_j)$. The map is a \emph{Keller map} \idx{Keller map} if
+this determinant is a nonzero constant.
+
+\item[Mathlib.] \idx{Mathlib} The community library of formalised mathematics for
+Lean 4. Every project in this book is built on it, and Chapter 14 measures the next
+step of the programme against what it currently contains.
+
+\item[Nontrivial zero.] \idx{nontrivial zero} A zero $\rho$ of an $L$-function with
+$0 < \operatorname{Re} \rho < 1$. The two-thirds formalisation encodes this as
+\code{IsNontrivialZero}.
+
+\item[Rank-trace inequality.] \idx{rank-trace inequality} The inequality that
+replaces the Riemann hypothesis in the two-thirds argument: a bound on
+$2c\operatorname{tr}(P+Q) - \lVert P+Q \rVert_F^2$ in terms of the multiplicities of
+the on-line atoms and the number of off-line pair blocks, for a finite compression
+$P+Q$ of Weil's Hermitian form.
+
+\item[Self-similar profile.] \idx{self-similar profile} A solution of the
+Navier--Stokes equations of the form $u(x,t) = (T-t)^{-1/2} U(x/(T-t)^{1/2})$,
+so that rescaling in the variables $(x/(T-t)^{1/2}, (T-t)^{-1/2}u)$ produces a
+fixed profile $U$ as $t \to T$.
+
+\item[\code{sorry}.] \idx{sorry} The Lean term that stands in for a missing proof. A
+declaration whose proof contains \code{sorry} is accepted by the elaborator but is
+not proved; the kernel reports it as an axiom.
+
+\item[Spine.] \idx{spine} In the Euler formalisation, the ledger recording a
+one-to-one correspondence between results in the paper and declarations in the Lean
+development, together with a checker that enforces the correspondence.
+
+\item[Sylvester's law of inertia.] \idx{Sylvester's law of inertia} The statement that
+the signature of a real symmetric, or complex Hermitian, matrix is invariant under
+congruence: if $A = B^* C B$ with $B$ invertible, then $A$ and $C$ have the same
+numbers of positive and negative eigenvalues. It is what converts a positivity
+statement about a Hermitian form into a count of off-line zeros.
+
+\item[Weil's Hermitian form.] \idx{Weil Hermitian form} The Hermitian form on
+test functions arising from the explicit formula for an $L$-function, whose
+positivity is equivalent to the generalised Riemann hypothesis. The two-thirds
+argument uses a finite compression of it rather than the full form.
+
+\item[Zero multiplicity.] \idx{zero multiplicity} For a zero $\rho$ of an analytic
+function $f$, the order of vanishing of $f$ at $\rho$. The two-thirds formalisation
+encodes it as \code{zeroMult ρ := (analyticOrderAt riemannZeta ρ).toNat}.
+
+\end{description}
 
 \chapter*{Notes and References}
 \addcontentsline{toc}{chapter}{Notes and References}
 
+Every identifier below was checked against the publisher record or the live artefact
+on 8 December 2026. Where two sources disagree, the disagreement is recorded in the
+text rather than resolved silently.
+
+\textbf{Primary papers.}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=0.35em]
+\item L. Alpöge and R. Furman, ``More than two thirds of the zeta zeros are simple
+and on the critical line''. arXiv:2608.13637, submitted 13 August 2026, version 2 of
+19 August 2026. Chapters 6--8.
+\item S. Gao, ``Counterexamples to the Jacobian conjecture in dimensions greater
+than two''. arXiv:2608.00222, submitted 31 July 2026, version 2 of 4 November 2026.
+Chapters 3--5.
+\item L. Alpöge, T. Buckmaster and M. P. Coiculescu, ``Finite-Time Singularity
+Formation for the Three-Dimensional Euler Equations''. arXiv:2611.26772, submitted
+19 November 2026, 55 pages. Chapters 12--13.
+\item L. Alpöge and T. Buckmaster, ``Finite-time blow-up for the Navier--Stokes
+equations''. 79 pages, version of 20 November 2026, distributed with the
+formalisation repository. Chapters 9--11.
+\end{itemize}
+
+\textbf{Formal artefacts.}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=0.35em]
+\item \code{anthropics/formal-math}, directory \code{zeta23}. Lean v4.33.0-rc2,
+Mathlib commit \code{51e6992efd06126df61a496bebf8f49482a4e129}. Seventeen trusted
+statements in \code{Challenge.lean}. Chapter 8.
+\item \code{alerad/alpoge-lean}. Lean v4.32.0, Apache-2.0, DOI
+10.5281/zenodo.21461528. Eleven files, no \code{sorry}. Chapter 5.
+\item \code{KitaKen1/jacobian-conjecture-counterexample-lean}. Apache-2.0. A
+minimal single-file formalisation of the same map. Chapter 5.
+\item \code{mcoiculescu/EulerBlowupPublic}. Lean v4.34.0-rc2. Chapter 13.
+\item \code{tristanbuckmaster/navier-stokes}. Lean v4.33.1. Chapter 11.
+\end{itemize}
+
+\textbf{Independent verification and commentary.}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=0.35em]
+\item Archive of Formal Proofs, entry \code{Jacobian\_Counterexample}, ``Formal
+Verification of an Explicit Counterexample to the Jacobian Conjecture''. An
+Isabelle/HOL check of the same map. Chapter 5.
+\item M. Rubinstein, ``Alpöge's 41 Lean files described'', Draft 0.5, 7 December
+2026. The source of the observation, quoted in Chapter 1, that several files define
+classical notions by hand and that agreement with the standard definitions has not
+been checked.
+\item T. Tao, posts tagged \code{ai} at \code{terrytao.wordpress.com}. Independent
+assessment of the Euler and Navier--Stokes claims.
+\item \code{isitsolved.com/people/levent-alpoge}, retrieved 8 December 2026. The
+five-problem list and the status labels used in Chapter 1.
+\end{itemize}
+
+\textbf{Discrepancies recorded rather than resolved.}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=0.35em]
+\item The date of the Jacobian announcement. Gao's abstract says the conjecture was
+refuted by Alpöge on 19 July 2026; the AFP entry dates the announcement 20 July 2026;
+the isitsolved list says 19 July. All three are recorded in Chapter 3.
+\item The labels in the two-thirds repository are not the paper's. Repository
+theorems B and C are the paper's Theorem A(i) and A(ii); D is the Montgomery--Taylor
+improvement stated alongside them; E is the paper's Theorem B; and repository A is
+the companion in the paper's Appendix A. The mapping table is in Chapter 8.
+\item The constant $5/6$ has two derivations. The repository obtains it from the
+rank-trace inequality with parameter $c = 3$; the paper's text derives it from
+Proposition 4.5(iii) with $c = 2$. Both are correct. Chapter 8.
+\end{itemize}
+
 \chapter*{Further Reading}
 \addcontentsline{toc}{chapter}{Further Reading}
+
+For the Jacobian conjecture, the classical background is Keller's 1939 formulation
+and the structure theory of polynomial maps with constant Jacobian determinant;
+Gao's paper is the right entry point to the modern picture because it explains the
+mechanism rather than only exhibiting the map.
+
+For the two-thirds theorem, the two indispensable predecessors are Montgomery's 1973
+paper, which derived a conditional result from the Riemann hypothesis, and the
+Montgomery--Taylor pair-correlation work that supplies the constants. The paper's own
+introduction is the best guide to how the rank-trace inequality replaces the
+hypothesis.
+
+For Navier--Stokes and Euler, the literature on self-similar profiles, on
+Craik--Criminale waves, and on computer-assisted proofs in analysis is the
+background. The important thing to read alongside the claims is the repositories'
+own documentation of what is and is not formalised.
+
+For formal verification generally, the Palomar registry's statement of the
+challenge/solution discipline, and the Mathlib documentation for the number-theory
+and analysis libraries, are the right starting points. Chapter 14 shows why the
+definitional layer of a library is the place to look first.
 
 \printindex
 
 \chapter*{Acknowledgments}
 \addcontentsline{toc}{chapter}{Acknowledgments}
 
+This book is an audit, and an audit depends entirely on the willingness of others to
+publish their work in a form that can be examined. That is the debt.
+
+Thanks are due to Levent Alpöge, Ralph Furman, Tristan Buckmaster and Matei P.
+Coiculescu, whose formalisations are the subject of these chapters, and to Shaoshi
+Gao, whose paper explains the mechanism behind the Jacobian counterexample. The
+Archive of Formal Proofs entry on the Jacobian counterexample provided the
+independent Isabelle/HOL check that makes Chapter 5 the most settled chapter in the
+book.
+
+The Lean developments rest on Mathlib, which is the work of several hundred
+contributors. Two files are cited by name in Chapter 14:
+\code{Mathlib/NumberTheory/NumberField/DedekindZeta.lean} by Xavier Roblot, and
+\code{Mathlib/NumberTheory/LSeries/ZetaZeros.lean} by Huanyu Zheng.
+
+Michael Rubinstein's notes on the statements-only archive were the source of the
+epigraph, and of the observation about hand-written definitions that shapes the
+argument of Chapter 1.
+
+None of the people named here has reviewed this book, and none is responsible for
+its conclusions. Where this book reports a gap, an omission or an unreviewed
+formalisation, that is a statement about what has been released, not a judgement on
+the authors' work.
+
 \chapter*{About the Author}
 \addcontentsline{toc}{chapter}{About the Author}
 
+Gerald Enrique Nelson Mc Kenzie is an AI researcher and the author of
+\emph{Is the Riemann Hypothesis Solved?} (DOI 10.5281/zenodo.24408811), an audit of
+a machine-checked proof of the Riemann hypothesis and of the generalised Riemann
+hypothesis for Dirichlet $L$-functions. The present volume continues that work on
+the four results that the earlier book did not cover.
+
+He publishes through Tico Internet LLC. His source code and the Lean developments
+discussed here are available at \url{\bookRepo}.
+
 \chapter*{Colophon}
 \addcontentsline{toc}{chapter}{Colophon}
+
+\bookTitle: \bookSubtitle
+
+\bookAuthor. \bookImprint, \bookEdition. DOI \bookDOI.
+
+Set in Outfit, with DejaVu Sans Mono for code and XCharter Math for mathematics.
+Trim size six by nine inches. The text is set on a dark ground in a palette of eight
+named colours, with figures drawn to the same palette so that they sit on the page
+rather than on it.
+
+\bookLicense. The full text of the licence is at
+\url{https://www.apache.org/licenses/LICENSE-2.0}.
+
+\bookCopyright.

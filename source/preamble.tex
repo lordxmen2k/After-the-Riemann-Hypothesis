@@ -30,6 +30,17 @@
 \usepackage{mathtools}
 \usepackage{amsthm}
 
+%% ------------------------------------------------------- theorem environments
+%% Numbered within chapters. Plain style for results, definition style for
+%% definitions, so that a reader can tell them apart at a glance.
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+\newtheorem{lemma}{Lemma}[chapter]
+\newtheorem{corollary}{Corollary}[chapter]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+
 \makeindex
 
 %% ---------------------------------------------------------------- identity
