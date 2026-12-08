@@ -1,0 +1,111 @@
+\chapter{The Jacobian Conjecture, from First Principles}
+
+The Jacobian conjecture was posed in 1939 and stood for eighty-seven years. It is
+the cleanest of the four problems in this book, which is why it comes first: the
+question is one sentence, the answer is one map, and the disproof is a calculation
+that three independent proof assistants have checked. Everything that makes the
+other three hard is absent here.
+
+\section{Polynomial maps and the Jacobian determinant}
+
+Fix a field $K$ of characteristic zero, and think of $K^n$ as affine space. A
+\emph{polynomial map} is a map $F\colon K^n \to K^n$ whose coordinates are
+polynomials:
+
+\[
+  F(x_1,\dots,x_n) \;=\; \bigl(F_1(x_1,\dots,x_n),\; \dots,\; F_n(x_1,\dots,x_n)\bigr),
+  \qquad F_i \in K[x_1,\dots,x_n].
+\]
+
+The \emph{Jacobian matrix} of $F$ is the matrix of formal partial derivatives,
+
+\[
+  J_F \;=\; \left( \frac{\partial F_i}{\partial x_j} \right)_{i,j},
+\]
+
+and its determinant $\det J_F$ is a polynomial in the $x_j$. Because the entries
+are formal derivatives, $\det J_F$ is a polynomial, not a function that happens to
+be constant: the assertion that it is a constant is a statement about the
+polynomial ring.
+
+The cleanest examples are the \emph{elementary} maps: $x_i \mapsto x_i +
+f(x_1,\dots,\hat{x_i},\dots,x_n)$, which add a polynomial in the other variables
+to one coordinate. Each has Jacobian determinant $1$, and each has an obvious
+polynomial inverse, namely $x_i \mapsto x_i - f$. The \emph{affine} maps
+$x \mapsto Ax + b$ with $A$ invertible also have constant nonzero determinant and
+an obvious inverse. The conjecture says that these two families generate everything.
+
+\section{Keller's condition, and why it looked sufficient}
+
+The condition that $\det J_F$ is a nonzero constant is called the \emph{Keller
+condition}. The conjecture is:
+
+\begin{quote}
+\itshape If $K$ has characteristic zero and $F\colon K^n \to K^n$ is a
+polynomial map with $\det J_F \in K^\times$ a nonzero constant, then $F$ has a
+polynomial inverse.
+\end{quote}
+
+The reason it looked plausible is the inverse function theorem. If
+$\det J_F$ is a nonzero constant, then it is nonzero at every point, so the
+differential of $F$ is invertible everywhere. In the differentiable category that
+gives a local inverse at every point. A map that is locally invertible everywhere
+and proper is a covering map, and a covering map of a simply connected space is a
+homeomorphism. So the conjecture is the assertion that the algebraic setting
+inherits enough of that argument to give a \emph{global} polynomial inverse.
+
+Two of the three steps in that heuristic fail, and they fail in instructive ways.
+A polynomial map with constant Jacobian determinant is \emph{\'etale} --- it is
+everywhere unramified --- but it need not be proper, and without properness the
+covering argument does not apply. Gao's paper makes this the moral of the whole
+construction: ``The counterexamples provide explicit examples of \'etale morphisms
+$\mathbb{C}^n\to\mathbb{C}^n$ that are not proper: they are everywhere unramified,
+and fail to be injective only through points escaping to infinity.''
+
+\begin{takeaway}
+The Jacobian conjecture is what you get if you believe that a locally invertible
+polynomial map is globally invertible. It is not. The obstruction is not local
+ramification --- there is none --- but escape to infinity.
+\end{takeaway}
+
+\section{What the conjecture would have implied}
+
+The conjecture was not merely a question about polynomial maps. It would have
+settled a family of problems about automorphisms of affine space, and it was known
+to imply results in several variables and in algebraic geometry. Its failure
+therefore removes a proposed route to those results, which is part of why the
+disproof mattered as much as the conjecture did.
+
+It is also worth noting what the conjecture would \emph{not} have implied. It is a
+statement about characteristic zero. Over a field of positive characteristic the
+Keller condition is far weaker, and the conjecture is known to fail there for
+reasons that have nothing to do with the counterexample in this book.
+
+\section{Why it is false, and why that is not obvious}
+
+The counterexample is a map of $\mathbb{C}^3$, and the reason it is not obvious is
+that it works by making the map \emph{non-proper} in a controlled way: distinct
+points are identified, but only along a locus that escapes to infinity, so no local
+computation ever sees a collision.
+
+The mechanism, as Gao describes it, is a \emph{tangent sweep}: ``the counterexample
+sweeps the tangent lines of a plane curve''. The construction generalises from
+plane curves to direction fields on hypersurfaces, and it produces counterexamples
+in every dimension greater than two, of arbitrarily large geometric degree --- the
+number of preimages of a typical point.
+
+Gao works the generalisation out in five explicit maps: one three-dimensional of
+degree four, two four-dimensional of degrees five and ten, and two five-dimensional
+of degrees six and twelve. He also shows that his explicit examples in dimensions
+$n \ge 4$ are not polynomially left-right equivalent to the counterexamples of
+Alp\"oge and Gallagher when those are embedded in $\mathbb{C}^n$ by adjoining
+identity coordinates. So the higher-dimensional examples are genuinely new, not
+padded versions of the original.
+
+\begin{deeper}
+Gao's paper leaves one thing open that is worth recording: ``A complete
+classification of the fibers of $F_4,F_5,F_6,F_7$ remains open.'' The fibre
+structure of the three-dimensional example is understood in detail --- Chapter 5
+takes it up, because the Lean development proves it --- but the higher-dimensional
+fibres are not classified.
+\end{deeper}

@@ -1,0 +1,122 @@
+\chapter{The Map}
+
+The counterexample is a single explicit polynomial map of $\mathbb{C}^3$. This
+chapter writes it out, checks the two facts that make it a counterexample, and then
+explains where it came from.
+
+\section{The three coordinates}
+
+The map $F\colon \mathbb{C}^3 \to \mathbb{C}^3$ is
+
+\[
+  F(x,y,z) \;=\; \begin{pmatrix}
+    (1+xy)^3 z + y^2(1+xy)(4+3xy) \\[2pt]
+    y + 3x(1+xy)^2 z + 3xy^2(4+3xy) \\[2pt]
+    2x - 3x^2y - x^3z
+  \end{pmatrix}.
+\]
+
+Two features are worth noticing before any calculation. The factor $(1+xy)$ appears
+throughout the first two coordinates, which is what ties them together. And the
+third coordinate is the only one without a $z$ in a high power, which is what makes
+the determinant computation tractable.
+
+\section{The determinant is $-2$}
+
+The claim is that $\det J_F$ is the constant $-2$, and not merely that it is
+constant. This book verified the claim independently, by exact multivariate
+polynomial arithmetic over $\mathbb{Q}$, rather than taking it from the
+formalisation. Representing each polynomial as a dictionary from exponent triples
+to rational coefficients, differentiating formally, and expanding the $3\times 3$
+determinant by cofactors gives a polynomial with exactly one surviving term:
+
+\begin{codeblock}
+det J = { (0, 0, 0): -2 }
+\end{codeblock}
+
+That is, every non-constant coefficient cancels and the constant term is $-2$. The
+Lean development makes the same statement as \code{jacobian_det}, over $\mathbb{Z}$,
+using Mathlib's \code{MvPolynomial.pderiv}:
+
+\begin{codeblock}
+theorem jacobian_det : jacobian.det = -2 := by
+\end{codeblock}
+
+The value matters. The Keller condition asks for a nonzero constant, and $-2$ is
+nonzero, so the map satisfies it. Had the determinant come out to $0$ the map would
+have been uninteresting; had it come out to $1$ the map would have looked like an
+elementary map and the failure of injectivity would have been surprising.
+
+\section{The three points that collide}
+
+The map is not injective. Three distinct rational points share one image:
+
+\[
+  p_0 = \left(0,\,0,\,-\tfrac14\right), \qquad
+  p_1 = \left(1,\,-\tfrac32,\,\tfrac{13}{2}\right), \qquad
+  p_2 = \left(-1,\,\tfrac32,\,\tfrac{13}{2}\right),
+\]
+
+and
+
+\[
+  F(p_0) \;=\; F(p_1) \;=\; F(p_2) \;=\; \left(-\tfrac14,\,0,\,0\right).
+\]
+
+This was also checked independently in exact rational arithmetic, and the three
+images agree exactly. Two of the three points, $p_0$ and $p_1$, are the pair usually
+quoted in the shorter accounts; the Lean development of \code{alerad/alpoge-lean}
+records all three.
+
+A polynomial map with a polynomial inverse is injective, because the inverse
+composed with the map is the identity. So non-injectivity alone refutes the
+conjecture, and no further argument is needed.
+
+\begin{takeaway}
+The disproof is: determinant identically $-2$, three points with one image, done.
+Everything in the next chapter --- the fibre cubic, the missed curve, the
+incidence-space equivalence --- is explanation, not proof.
+\end{takeaway}
+
+\section{Where the map came from}
+
+The map was not found by search. Gao's account of the mechanism is that ``the
+counterexample sweeps the tangent lines of a plane curve''. The construction
+generalises from plane curves to direction fields on hypersurfaces, and in that
+generality it produces counterexamples in every dimension greater than two, of
+arbitrarily large geometric degree --- the number of preimages of a typical point.
+
+Gao works the construction out in five explicit maps: one three-dimensional of
+degree four, two four-dimensional of degrees five and ten, and two five-dimensional
+of degrees six and twelve. He also proves that his examples in dimensions $n \ge 4$
+are not polynomially left-right equivalent to the Alp\"oge and Gallagher
+counterexamples embedded in $\mathbb{C}^n$ by adjoining identity coordinates, so
+the higher-dimensional examples are not padded versions of the original.
+
+The geometric explanation is what makes the disproof more than a curiosity. An
+\'etale morphism of affine space can fail to be injective only by letting points
+escape to infinity; the tangent sweep arranges exactly that, in a controlled way.
+The local differential is invertible everywhere, and the global failure is a
+failure of properness.
+
+\section{The announcement, and a date discrepancy}
+
+The announcement is a post on X by Alp\"oge. The independent Isabelle/HOL entry in
+the Archive of Formal Proofs dates that post 20 July 2026 and records that the
+announcement credits Akhil Mathew with prompting the question and an AI system with
+work leading to the map, and that ``stable Lean and independent verification
+repositories appeared the same day''.
+
+Gao's abstract gives a different date: the conjecture ``was refuted in dimension
+three by Alp\"oge on July 19, 2026''. The aggregator \code{isitsolved.com} also
+gives 19 July. This book does not resolve the discrepancy. The likeliest reading is
+that the two dates distinguish an initial claim from the public post, but that is a
+guess, and it is recorded as a guess.
+
+\begin{deeper}
+Gao's paper also records an infinite family by Gallagher (20 July) and a geometric
+explanation by Speyer (23 July) appearing within days of the original. That
+sequence is itself evidence about how the result was found: a single explicit
+example, then a family, then a mechanism. The mechanism is what generalises to
+every dimension greater than two.
+\end{deeper}

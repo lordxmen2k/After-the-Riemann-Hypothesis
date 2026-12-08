@@ -1,0 +1,111 @@
+% Front matter. Order: half-title, title page, copyright, dedication,
+% epigraph, contents, list of figures, list of tables, preface, how to use.
+
+\begin{document}
+
+% ------------------------------------------------------------- half-title
+\thispagestyle{empty}
+\vspace*{2.2in}
+{\sffamily\bfseries\LARGE\color{accent}\bookTitle}\par
+\vspace{0.4em}
+{\sffamily\small\color{dimtext}\bookImprint}\par
+\clearpage
+
+% ------------------------------------------------------------ title page
+\thispagestyle{empty}
+\vspace*{1.1in}
+{\sffamily\bfseries\Huge\color{accent}\bookTitle}\par
+\vspace{1.1em}
+{\sffamily\large\color{bodytext}\bookSubtitle}\par
+\vspace{2.4em}
+{\sffamily\normalsize\color{bodytext}\bookAuthor}\par
+\vspace{0.3em}
+{\sffamily\small\color{dimtext}\bookImprint\quad\textbullet\quad\bookEdition}\par
+\vfill
+{\sffamily\scriptsize\color{dimtext}DOI \bookDOI}\par
+\clearpage
+
+% ---------------------------------------------------------- copyright page
+\thispagestyle{empty}
+\vspace*{0.4in}
+{\sffamily\small\color{bodytext}\bookTitle}\par
+{\sffamily\scriptsize\color{dimtext}\bookSubtitle}\par
+\vspace{1.2em}
+{\sffamily\scriptsize\color{bodytext}\bookCopyright}\par
+{\sffamily\scriptsize\color{dimtext}Published by \bookImprint. \bookEdition.}\par
+\vspace{1.2em}
+{\sffamily\scriptsize\color{dimtext}\textbf{Subject headings.} Jacobian conjecture;
+Riemann zeta function; Navier--Stokes equations; Euler equations; Lean 4;
+Mathlib; formal verification; machine-checked proof.}\par
+\vspace{1.2em}
+{\sffamily\scriptsize\color{dimtext}\textbf{Licence.} This work is distributed under the
+Apache License, Version 2.0. The full text is at
+\url{https://www.apache.org/licenses/LICENSE-2.0}. You may reproduce,
+adapt and redistribute it, including commercially, provided you retain
+this notice and state the changes you made.}\par
+\vspace{1.2em}
+{\sffamily\scriptsize\color{dimtext}\textbf{DOI.} \url{https://doi.org/\bookDOI}}\par
+\vspace{1.2em}
+{\sffamily\scriptsize\color{dimtext}\textbf{ISBN.} Not assigned.}\\
+{\sffamily\scriptsize\color{dimtext}\textbf{Source code.} \url{\bookRepo}}\par
+\vspace{1.2em}
+{\sffamily\scriptsize\color{dimtext}\textbf{Attribution.} The Lean developments
+discussed in this book are the work of their authors and are distributed
+under their own licences. Nothing here is an official statement of those
+authors, of Anthropic, or of any institution.}\par
+\vspace{1.2em}
+{\sffamily\scriptsize\color{dimtext}\textbf{What this book is.} An audit of four
+machine-checked results, read from the Lean source and from the primary
+records, with an account of how each result was reached and of what the
+formalisation does and does not establish.}\par
+\vspace{0.8em}
+{\sffamily\scriptsize\color{dimtext}\textbf{What this book is not.} It is not a
+peer review, and it does not certify any of these results. Where a
+formalisation is unverified, unreviewed, or conditional on an artefact that
+has not been released, this book says so.}\par
+\vspace{1.2em}
+{\sffamily\scriptsize\color{dimtext}Facts current as of \bookFactsDate.}\par
+\clearpage
+
+% ---------------------------------------------------------------- dedication
+\thispagestyle{empty}
+\vspace*{2.6in}
+{\sffamily\itshape\color{bodytext}For the people who check things,}\par
+{\sffamily\itshape\color{bodytext}and for the machines that check them back.}\par
+\clearpage
+
+% ----------------------------------------------------------------- epigraph
+\thispagestyle{empty}
+\vspace*{2.4in}
+{\sffamily\itshape\large\color{bodytext}``A statement in Lean with explicit
+constants has one merit that is independent of its proof: once its
+definitions are accepted, it leaves no room for doubt about what is being
+claimed.''}\par
+\vspace{1em}
+{\sffamily\small\color{dimtext}--- Michael Rubinstein, on the statements-only
+archive, 7 December 2026}\par
+\clearpage
+
+% ------------------------------------------------------------------ contents
+\frontmatter
+\thispagestyle{empty}
+{\sffamily\bfseries\Large\color{accent}Contents}\par
+\vspace{1.4em}
+{\hypersetup{linkcolor=bodytext}\tableofcontents}
+\clearpage
+
+% ------------------------------------------------------------ list of figures
+\thispagestyle{empty}
+{\sffamily\bfseries\Large\color{accent}Figures}\par
+\vspace{1.4em}
+{\hypersetup{linkcolor=bodytext}\listoffigures}
+\clearpage
+
+% ------------------------------------------------------------- list of tables
+\thispagestyle{empty}
+{\sffamily\bfseries\Large\color{accent}Tables}\par
+\vspace{1.4em}
+{\hypersetup{linkcolor=bodytext}\listoftables}
+\clearpage
+
+\mainmatter

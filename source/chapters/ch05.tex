@@ -1,0 +1,144 @@
+\chapter{The Jacobian Formalisation}
+
+The disproof has been checked three times in three different systems. This chapter
+reads the most thorough of those checks, because it does far more than verify the
+counterexample: it proves a structure theory for the map's fibres that explains why
+the counterexample works.
+
+\section{Three independent checks}
+
+The first is \code{alerad/alpoge-lean}, a Lean 4 development on Mathlib v4.32.0,
+eleven files, no \code{sorry}, no axioms beyond Mathlib, distributed under
+Apache-2.0 and carrying its own DOI. The second is
+\code{KitaKen1/jacobian-conjecture-counterexample-lean}, a single-file Lean 4
+development that also runs in the browser. The third is an Isabelle/HOL entry in the
+Archive of Formal Proofs, \code{Jacobian\_Counterexample}, which proves that the
+formal Jacobian entries are the corresponding complex analytic partial derivatives
+and that the determinant is identically $-2$.
+
+The Isabelle entry matters for a reason that is easy to miss. A Lean formalisation
+uses Mathlib's \code{MvPolynomial.pderiv}, a \emph{formal} derivative. Someone
+could object that the formal derivative is not the analytic one. The Isabelle entry
+closes that gap by proving the two agree.
+
+\section{What the Lean development proves}
+
+The headline theorem is the disproof: the formal Jacobian determinant is the
+constant $-2$, and the map is not injective.
+
+\begin{codeblock}
+theorem jacobian_det : jacobian.det = -2
+theorem not_injective : \u00ac Function.Injective (F K)
+\end{codeblock}
+
+The development then goes considerably further. It proves that the image omits an
+entire explicit curve, that every fibre point satisfies a cubic, that the cubic's
+discriminant is a specific polynomial, and that the fibres have cardinality exactly
+$0$, $1$ or $3$. This is a structure theory, not a disproof, and it is what turns the
+counterexample from a lucky example into an understood one.
+
+\section{The fibre cubic and its discriminant}
+
+Write a target point as $(a,b,c)$. Every point in the fibre over it satisfies a
+cubic in a root coordinate. The development defines
+
+\begin{codeblock}
+def fiberCubic (a b c : K) : Cubic K := \u27e8c, -2, b, -2 * a\u27e9
+\end{codeblock}
+
+that is, the cubic $cT^3 - 2T^2 + bT - 2a$. Its discriminant is exactly $-4W$,
+where
+
+\[
+  W \;=\; 27a^2c^2 - 18abc + 16a + b^3c - b^2.
+\]
+
+Two further facts are proved about it. On the missed curve the cubic is a perfect
+cube --- so the omitted locus is exactly the triple-root stratum. And the root
+coordinate $t = y + 1/x$ satisfies the fibre cubic together with the identity
+$x\cdot P'(t) = 2$, which the development calls the Keller condition as one
+identity.
+
+The residual quadratic has discriminant $-W x^2$ on the fibre, so adjoining
+$\sqrt{-W}$ splits the two residual sheets. That is the quadratic step toward the
+generic splitting field, and it is the point at which the arithmetic of the fibre
+becomes visible.
+
+\section{The missed curve}
+
+The map is not surjective either. The image omits the curve
+
+\[
+  s \;\longmapsto\; \left(\frac{s^2}{12},\; s,\; \frac{4}{3s}\right),
+\]
+
+proved by a parametric Nullstellensatz certificate rather than by a case analysis.
+Over an algebraically closed field of characteristic zero the image is \emph{exactly}
+the complement of that curve. The development also proves that the missed curve is a
+punctured line: projection to the $b$-coordinate is an equivalence onto
+$K \setminus \{0\}$, with explicit inverse $s \mapsto (s^2/12, s, 4/(3s))$.
+
+The triple-root stratum is $\{12a = b^2,\; 3bc = 4\}$.
+
+\section{The incidence-space structure theorem}
+
+The sharpest result in the development is a structure theorem. The whole source of
+the map is equivalent, as an equivalence of $K$-points, to the incidence space of
+pairs (normalised binary cubic $cT^3 - 2T^2U + bTU^2 - 2aU^3$, simple projective
+root), and under that equivalence the Keller map \emph{is} the coefficient
+projection --- definitionally, by \code{rfl}.
+
+That last word is the strongest kind of statement a proof assistant can make. The
+equivalence is not merely an isomorphism that has to be transported; after
+unfolding, the two sides are the same term.
+
+The consequence is the sentence that explains the whole counterexample: ``the Keller
+condition forces every attained root to be simple, but does not control how many
+simple roots the cubic has --- three, one, or zero.'' A cubic can have three simple
+roots, one, or none. The Keller condition controls simplicity. It does not control
+the count. That gap is the counterexample.
+
+\begin{takeaway}
+The map fails to be injective because the Keller condition controls the
+\emph{multiplicity} of the roots of a fibre cubic but not their \emph{number}. The
+fibre is the simple projective root set of its binary cubic, and that set can have
+size $3$, $1$ or $0$.
+\end{takeaway}
+
+\section{Fibre cardinality}
+
+The counting layer proves that every rational fibre over any field with $2 \ne 0$ ---
+in particular over every finite field of odd order --- is finite of cardinality
+exactly $0$, $1$ or $3$. The stratum boundaries are also established: the fibre is
+empty exactly on the missed curve, and has one or three points off it.
+
+A separate result, the \emph{no-two law}, says that two distinct simple rational
+roots force a third. That is why $2$ never occurs.
+
+\section{The wall stratification}
+
+The discriminant hypersurface $V(W)$ is the wall. Since $\mathrm{disc}\,P = -4W$, the
+sign and vanishing of $W$ govern whether the fibre cubic has three distinct roots,
+a repeated root, or one. The development identifies this stratification explicitly
+and proves the corresponding fibre statements on each stratum.
+
+\section{What is proved beyond the disproof}
+
+The development also refutes the statement of the Jacobian conjecture as formalised
+in the \code{google-deepmind/formal-conjectures} repository. It mirrors that
+repository's statement verbatim --- formal \code{pderiv} Jacobian, unit determinant
+hypothesis, compositional polynomial inverse via \code{bind\_1} --- and proves
+three things about it: that the mirrored Jacobian determinant of the counterexample
+map is the unit $-2$; that over any characteristic-zero field the map admits no
+two-sided polynomial inverse, because a compositional inverse would make the point
+map injective, contradicting the three-point fibre; and that the negation of the
+mirrored statement holds, witnessed at $k = \mathbb{Q}$, $\sigma = \mathrm{Fin}\,3$.
+
+\begin{deeper}
+Refuting a \emph{mirrored} statement is a stronger and more careful act than
+proving a counterexample to an informal conjecture. It closes the gap between ``the
+conjecture as mathematicians state it'' and ``the conjecture as this particular
+repository formalised it''. Given the theme of this book --- that a kernel check is
+a check of a statement, and that the statement is the thing to audit --- this is the
+most methodologically interesting theorem in the whole development.
+\end{deeper}

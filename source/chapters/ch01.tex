@@ -1,0 +1,152 @@
+\chapter{What Was Actually Said}
+
+Levent Alp\"oge is a number theorist at Anthropic. Between July and December 2026
+his name became attached to five of the most famous open problems in mathematics,
+and to a sixth announcement that covers several more. This book takes on four of
+them. It is worth being precise about which four, and about why the others are
+not here.
+
+\section{Five problems, one already written}
+
+The canonical list is the one maintained at \code{isitsolved.com/people/levent-alpoge}.
+It records five problems against his name, with a status label on each.
+
+\begin{center}
+\small
+\begin{tabular}{@{}P{2.35in}P{1.05in}P{1.6in}@{}}
+\toprule
+\textbf{Problem} & \textbf{Status} & \textbf{This book} \\
+\midrule
+The Jacobian conjecture & Disproved & Chapter 3--5 \\
+The Riemann hypothesis & Formally verified & already written \\
+GRH for Dirichlet $L$-functions & Formally verified & already written \\
+GRH beyond Dirichlet $L$-functions & Open & Chapter 14 \\
+Navier--Stokes existence and smoothness & Claimed & Chapter 9--11 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two of the five are excluded because they are already the subject of a previous
+volume, \emph{Is the Riemann Hypothesis Solved?} (DOI 10.5281/zenodo.24408811).
+That book is not merely about the Riemann hypothesis in the narrow sense. Its own
+text records that the artefact it audits delivers more: ``The second --- a proof of
+GRH for Dirichlet $L$-functions --- is stronger and, as the Lean artefact's own
+export list shows, is what the code actually delivers.'' So both entries are done,
+and neither is repeated here.
+
+That leaves three. A fourth result is added to them: the two-thirds theorem for the
+zeros of the Riemann zeta function, joint with Ralph Furman, which is not one of
+the five listed problems but is a machine-checked result of the same period and the
+same author, with its own complete formalisation. And a fifth chapter takes up the
+open frontier: what the Dirichlet result does and does not settle about
+$L$-functions beyond the Dirichlet case.
+
+\section{The status labels, and what each one is worth}
+
+The four labels in that table are not interchangeable, and the difference is the
+subject of this book.
+
+\textbf{Disproved} means a counterexample exists and has been checked. For the
+Jacobian conjecture the counterexample is a single explicit polynomial map, and it
+has been verified in Lean 4 by two independent developments and in Isabelle/HOL by
+a third. This is the strongest status of the four, and it is the one place in this
+book where the mathematics is settled.
+
+\textbf{Formally verified} means a proof exists in a proof assistant and the
+assistant has checked it. Both instances on this list belong to the previous volume.
+
+\textbf{Claimed} means a proof is asserted and a formalisation accompanies it, but
+the chain does not close inside what has been released. The Navier--Stokes claim is
+the important case, and Chapter 11 is devoted to exactly where the chain stops.
+
+\textbf{Open} means no proof and no counterexample. The status of the extended
+Riemann hypothesis beyond Dirichlet $L$-functions is open, and the honest
+contribution of this book there is to state precisely what the verified Dirichlet
+result does imply.
+
+\begin{takeaway}
+A status label is a claim about a proof. It is not a claim about a formalisation,
+and a formalisation is not a claim about a proof. Three of the four results in this
+book sit somewhere other than the place their label suggests.
+\end{takeaway}
+
+\section{What ``machine-checked'' does and does not license}
+
+The central methodological point of this book can be stated in one sentence: a
+kernel check tells you that a proof of \emph{a statement} is correct, and it tells
+you nothing about whether the statement is the one you meant.
+
+Every formalisation in this book is built on the same pattern. A small, trusted
+file states the theorem with its proof replaced by \code{sorry}, and a larger,
+untrusted development proves it. A separate tool --- in the projects here, the
+Comparator from the Palomar registry --- checks that the two statements are the
+same declaration, that only the three permitted axioms are used, and that the proof
+replays through an independent kernel. This is a genuinely strong discipline. It is
+also a discipline about \emph{statements}.
+
+Three things fall outside it.
+
+First, \textbf{definitions written by hand}. The statement files in these projects
+define their own vocabulary: the multiplicity of a zero, the genus of a curve, a
+special subvariety, a self-similar profile. The kernel checks that the theorem about
+those definitions follows. It does not check that the definitions are the standard
+ones. Rubinstein's notes on the statements-only archive put the point exactly:
+``Several files define classical notions by hand \dots\ we describe these
+definitions but have not checked that they agree with the standard ones.''
+
+Second, \textbf{hypotheses}. A theorem of the form ``if $P$ then $Q$'' is verified
+perfectly well while the discharge of $P$ remains outstanding. The Navier--Stokes
+development is exactly this shape, and its central hypothesis is discharged by a
+numerical certificate that has not been released.
+
+Third, \textbf{human review}. A kernel is indifferent to whether anyone has read
+the proof. The Euler formalisation says so in its own README: ``Both are checked by
+the Lean kernel relative to the statements encoded; neither is human-reviewed.''
+
+\begin{mythbox}
+The myth is that \code{no sorry} means \emph{proved}. It means that no step is
+missing from the proof of the statement as written. Whether that statement is the
+one the paper claims, whether its definitions are the standard ones, and whether its
+hypotheses have been discharged are three separate questions, and a kernel answers
+none of them.
+\end{mythbox}
+
+\section{The four results this book takes on}
+
+\textbf{The Jacobian conjecture}, disproved. The conjecture, open since 1939, asked
+whether a polynomial self-map of $\mathbb{C}^n$ whose Jacobian determinant is a
+nonzero constant must have a polynomial inverse. Alp\"oge announced an explicit map
+of $\mathbb{C}^3$ with determinant identically $-2$ that identifies three distinct
+rational points. Gao's paper gives the mechanism: the map sweeps the tangent lines
+of a plane curve. Chapters 3 to 5.
+
+\textbf{Two thirds of the zeta zeros}, with Ralph Furman. At least two thirds of the
+nontrivial zeros of $\zeta$ are simple and on the critical line, and at least five
+sixths are distinct, against previous unconditional records of $5/12$ and $0.6603$.
+The argument makes Montgomery's 1973 deduction unconditional by replacing the
+Riemann hypothesis with a rank-trace inequality on a finite compression of Weil's
+Hermitian form. Chapters 6 to 8.
+
+\textbf{Navier--Stokes existence and smoothness}, claimed, with Tristan Buckmaster.
+Finite-time blow-up for the unforced three-dimensional equations, with a
+formalisation of roughly $600{,}000$ lines. The formalisation came first and the
+paper was derived from it. Chapters 9 to 11.
+
+\textbf{The Euler singularity}, with Buckmaster and Matei Coiculescu. Smooth
+periodic initial data for the three-dimensional incompressible Euler equations whose
+solution blows up in finite time, with the velocity bounded and the vorticity at the
+origin diverging. Chapters 12 and 13.
+
+Chapter 14 takes up the open frontier, and Chapters 15 and 16 assess the four
+together: what they have in common, what a kernel check bought in each case, and
+what remains open.
+
+\begin{deeper}
+The ordering of the four is deliberate. It runs from the most settled to the least.
+The Jacobian disproof is a finite calculation that three independent systems have
+checked. The two-thirds theorem is a deep analytic argument with a complete
+formalisation and a published independent verification. The Euler singularity is a
+formalisation that is not human-reviewed. Navier--Stokes is a formalisation whose
+central hypothesis is discharged by an artefact nobody outside the authors' group
+has seen. Reading them in that order makes the gap between the four legible.
+\end{deeper}

@@ -1,15 +1,17 @@
-build: XeLaTeX preamble, fonts, and a smoke-test page
+feat(book): front matter and chapters 1-5
 
-Trim 6 x 9 in (432 x 648 pt), dark ground, one palette of named tokens, one
-type scale. Identity macros carry the title, author, imprint, edition, licence
-and DOI; the DOI lives in exactly one field, bookDOI in source/preamble.tex.
+Front matter in the house order: half-title, title page, copyright page,
+dedication, epigraph, contents, figures, tables. The copyright page carries the
+DOI, the Apache-2.0 licence, the repository, and an explicit statement of what
+the book is and is not.
 
-Verified on a smoke-test page: exit 0, no LaTeX errors, zero missing
-characters, all four fonts embedded (Outfit-Regular, Outfit-Bold,
-DejaVuSansMono, XCharter-Math), inline and display math rendering, code block
-with left rule, callout box.
+Part I: what was actually said, and how to read a formalisation. Part II: the
+Jacobian conjecture from first principles, the map, and the formalisation.
 
-Three preamble defects found and fixed during the smoke test: bookmarksdepth
-is a hyperref option and not a counter; mathtools must load before amsthm;
-and the ragged-right column type redefined the primitive r column, which
-array warns about.
+Two claims in chapter 4 were verified independently rather than taken from the
+formalisation. Exact multivariate polynomial arithmetic over Q gives det J = -2
+with a single surviving constant term, and all three rational points map to
+(-1/4, 0, 0).
+
+The underscore package was added because the code macro could not carry
+identifiers containing underscores in text mode.

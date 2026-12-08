@@ -1,0 +1,138 @@
+\chapter{How to Read a Formalisation}
+
+Four formalisations are examined in this book. They were built by different groups,
+on different toolchains, with different conventions. They share a discipline. This
+chapter describes that discipline once, so that the later chapters can spend their
+space on mathematics rather than on machinery.
+
+\section{The challenge and the solution, and why the challenge carries sorry}
+
+The pattern comes from the Palomar submission template, and all four projects here
+follow some version of it. A project is split into two layers.
+
+The \textbf{challenge} layer is small and trusted. It states the theorems with
+their proofs replaced by \code{sorry}, and it imports nothing but Mathlib. It is
+the layer a reader is meant to audit: if the challenge statement is wrong, nothing
+downstream can rescue it.
+
+The \textbf{solution} layer is large and untrusted. It proves those same statements,
+delegating to whatever library the authors built. Nobody is expected to read it in
+full.
+
+It is worth being clear about why the challenge layer contains \code{sorry}. This is
+not a gap. The challenge file is a \emph{specification}. Its \code{sorry} says ``the
+proof of this is somebody else's job''. The whole point of the split is that the
+person auditing the claim reads a short file of statements and does not have to
+trust a long file of proofs. The zeta23 project's challenge file says this
+explicitly: ``The \code{sorry}s below are deliberate (this is the challenge side);
+expect `declaration uses sorry' warnings when building this module.''
+
+\begin{takeaway}
+A \code{sorry} in a challenge file is a specification, not a hole. A \code{sorry}
+in a solution file is a hole. Confusing the two is the single most common way to
+misread a formalisation.
+\end{takeaway}
+
+\section{What statement equality actually checks}
+
+The bridge between the two layers is a tool that decides whether the theorem the
+solution proves is the theorem the challenge states. In the projects here that tool
+is \code{leanprover/comparator}, and it does three things.
+
+It checks that the declarations \emph{match by name} and elaborate identically. It
+checks that the proof uses only the permitted axioms. And it replays the proof
+through an independent kernel --- \code{nanoda}, written in Rust --- so that a bug
+in Lean's own kernel cannot manufacture a false positive.
+
+This is stronger than it first appears, and it is worth saying why. The comparator
+identifies constants by name and requires each definition to elaborate identically on
+both sides. The zeta23 challenge file is careful about a subtle consequence: it
+inlines the \emph{complete} definition layer rather than only the constants the
+statements mention, because elaborating the layer as a whole is what keeps
+auxiliary lemmas that later definitions reuse named identically on the two sides.
+A smaller inlining would pass a naive check and fail the real one.
+
+\section{The three permitted axioms}
+
+Every one of these projects reports the same axiom set:
+
+\begin{codeblock}
+propext, Classical.choice, Quot.sound
+\end{codeblock}
+
+These are Lean 4's three standard axioms. \code{propext} says that logically
+equivalent propositions are equal; \code{Classical.choice} is the axiom of choice;
+\code{Quot.sound} is the quotient soundness principle. None of them is
+\code{sorryAx}, which is what a \code{sorry} would introduce. So an axiom report
+listing only these three is the machine-checkable statement that no proof is
+missing.
+
+The previous volume records what a full audit of this kind looks like on a very
+large artefact: Andrew Sutherland's verification page reported that
+\code{\#print axioms} on the five headline theorems yielded exactly these three,
+that all modules compiled with zero errors, that the Mathlib and dependency
+\code{.olean} files were byte-for-byte identical to the official cache, that
+\code{leanchecker} replayed every module through the kernel with zero rejections,
+that the independent Rust kernel accepted the full export, and that
+\code{con-leche} accepted the declarations in verified mode. That is the standard
+the four projects in this book are measured against, and none of them meets all of
+it.
+
+\section{What a kernel check cannot see}
+
+Three blind spots, in increasing order of seriousness.
+
+\textbf{Definitions written by hand.} The statement files define their own
+vocabulary. The kernel checks that the theorem about those definitions follows. It
+cannot check that the definitions are the ones the field uses. Where a project
+defines a classical notion by hand --- the genus of a curve, a special subvariety,
+the multiplicity of a zero --- the reader has to check the definition by eye.
+
+\textbf{Hypotheses.} A conditional theorem verifies perfectly while its hypothesis
+is outstanding. Chapter 11 is the case study: the Navier--Stokes development's
+headline theorems are conditional on the existence of a self-similar profile, and
+the discharge of that hypothesis depends on a numerical certificate that has not
+been released.
+
+\textbf{Human review.} The kernel has no opinion on whether the proof is
+comprehensible, or whether the strategy is the one the paper describes. The Euler
+formalisation states its own position: ``Both are checked by the Lean kernel
+relative to the statements encoded; neither is human-reviewed.''
+
+\begin{mythbox}
+The myth is that a formalisation removes the need to read the paper. In every one
+of these four projects the formal statement and the paper's statement differ --- in
+the Navier--Stokes case the formal statement is strictly weaker than the paper's
+Theorem 7.1, and the repository says so. The formalisation and the paper have to be
+read together, and the differences between them are where the interesting content
+is.
+\end{mythbox}
+
+\section{Five questions to ask of any formalisation}
+
+The rest of this book applies these five questions to four projects.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.5em]
+\item \textbf{What exactly does the trusted statement say?} Read the challenge
+file, not the paper. Note every definition it introduces.
+\item \textbf{What are the hypotheses, and who discharges them?} A conditional
+theorem is only as strong as the discharge of its hypothesis, and the discharge may
+live outside the formalisation entirely.
+\item \textbf{What does the formal statement leave out that the paper claims?}
+Compare conclusions, not just hypotheses. Rates, convergence and regularity
+statements are the usual casualties.
+\item \textbf{What is not in the repository?} Certificates, data, the paper's
+source, the build that was never rerun. Absences are load-bearing.
+\item \textbf{What are the axioms, and has anything replayed the proof?} The
+three standard axioms and an independent kernel replay are the minimum. Anything
+less is a claim, not a check.
+\end{enumerate}
+
+\begin{deeper}
+One further question is worth carrying, because it is the one that most often goes
+unasked: \emph{which came first?} In the Navier--Stokes project the formalisation
+came first and the paper was derived from it. That inverts the usual relationship,
+and it changes what the code means. When the code is primary, the code is not a
+translation of an argument; it \emph{is} the argument, and the paper is a
+retrospective description of it. Chapter 11 takes this up.
+\end{deeper}
