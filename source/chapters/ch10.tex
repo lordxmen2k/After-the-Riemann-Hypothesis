@@ -1,0 +1,225 @@
+\chapter{The Claim}
+
+The claim is a theorem in a 79-page paper and a set of conditional theorems in a
+Lean development of roughly 600,000 lines. They are not the same statement. This
+chapter sets them side by side, states what bridges them, and describes the
+artefact on which both depend.
+
+\section{Theorem 1.1, as the paper states it}
+
+The paper's main result, from page 3, in full:
+
+\begin{quote}
+\small
+\textbf{Theorem 1.1.} Let $S > 0$, and let $R$ be a linear isometry of
+$\mathbb{R}^3$, that is, a rotation or a rotation composed with a reflection.
+Suppose that there exists a profile $(W,q)$ with period $S$ and isometry $R$,
+and let $u^*_T$ be the field (1.4). Then there exist a divergence-free
+$u_0 \in C_c^\infty(\mathbb{R}^3;\mathbb{R}^3)$ and a smooth solution $u$ of (1.1)
+on $[0,1) \times \mathbb{R}^3$ with datum $u_0$ and finite energy which blows up at
+time 1: there exist $\kappa \in (0, \tfrac14)$ and constants $0 < c \le C$ such that
+\[
+  c(1-t)^{-1/4} \;\le; \lVert \nabla u(t) \rVert_{L^2} \;\le; C(1-t)^{-1/4},
+  \qquad
+  \lVert \nabla(u(t) - u^*_1(t)) \rVert_{L^2} \;\le; C(1-t)^{\kappa - 1/4},
+  \qquad (0 \le t < 1).
+\]
+Moreover, there exist $T \in (0,1]$, a divergence-free datum in
+$C^\infty(\mathbb{T}^3;\mathbb{R}^3)$ and a smooth solution $u_{\mathrm{per}}$ of
+(1.1) on $[0,T) \times \mathbb{T}^3$ with this datum which blows up at time $T$ at
+the same rate:
+\[
+  c(T-t)^{-1/4} \;\le; \lVert u_{\mathrm{per}}(t) \rVert_{H^1(\mathbb{T}^3)}
+  \;\le; C(T-t)^{-1/4},
+  \qquad
+  \lVert u_{\mathrm{per}}(t) - u^*_T(t) \rVert_{H^1(B_{1/16})}
+  \;\le; C(T-t)^{\kappa-1/4},
+  \qquad (0 \le t < T).
+\]
+\end{quote}
+
+This is a strong statement in three respects that the formal version does not
+share. It gives a two-sided rate in $L^2$ for the gradient, with the same exponent
+$-1/4$ above and below. It gives convergence to the explicit profile field
+$u^*_T$ at a rate that is almost as fast. And it constructs the solution rather
+than merely asserting that no global solution exists.
+
+\section{The formal statement, and how it differs}
+
+The headline formal statements are three theorems in the file
+\code{lean/Challenge.lean}. Each takes a hypothesis and concludes one of the
+two propositions of Chapter 9:
+
+\begin{codeblock}
+theorem breakdown_on_space (h : PeriodicSimilarityProfileExists) : BreakdownOnSpace := by
+  sorry
+
+theorem breakdown_on_torus (h : PeriodicSimilarityProfileExists) : BreakdownOnTorus := by
+  sorry
+
+theorem breakdown_on_space_of_weak (h : WeakPeriodicSimilarityProfileExists) : BreakdownOnSpace := by
+  sorry
+\end{codeblock}
+
+The proofs are supplied by \code{lean/Solution.lean}, which discharges each
+\code{sorry} from the library \code{lean/Breakdown/}.
+
+The paper is explicit about the difference. Section 1.5, ``Formalization'',
+pages 9--10:
+
+\begin{quote}
+\small
+Theorems 1.1 and 7.1 have been formalized in the Lean 4 proof assistant, using
+its mathematical library Mathlib, in the form in which an earlier version of this
+paper stated them. The formal Theorem 1.1 has no rate: for every positive
+viscosity it gives a smooth, compactly supported, divergence-free datum on
+$\mathbb{R}^3$ from which no smooth solution of bounded energy exists for all
+time, and a smooth, periodic, divergence-free datum from which no smooth solution
+with periodic velocity exists for all time.
+\end{quote}
+
+That is an accurate and unusually honest description. The formal Theorem 1.1 is
+the statement that no global smooth solution exists, for every viscosity. It is
+not the statement that a particular solution blows up at a particular rate.
+
+\section{The three standard facts that bridge them}
+
+The two forms are not the same statement, and the repository does not claim they
+are. Its position is that the passage between them is made by standard facts,
+recalled in \code{lean/README.md:43--53}: the viscosity scaling, which converts
+the statement for one viscosity into the statement for all of them; Tao's
+uniqueness theorem for compactly supported finite-energy data, which is what
+turns ``no global smooth solution exists'' into a statement about the solution
+constructed from the datum; and, on the torus, Tao's pressure lemma together with
+a Galilean change of frame.
+
+The repository states the relationship in one sentence, and it is worth quoting
+because it is the most careful sentence in the whole development:
+
+\begin{quote}
+\small
+The theorems proved here are those of the paper, once the passage between the two
+forms is made by standard facts, which are recalled below. In each case the
+formal statement and the paper's differ in what they write, not in mathematical
+content.
+\end{quote}
+
+\begin{mythbox}
+The myth is that the formalisation proves the paper's Theorem 1.1. It proves a
+different statement, related to the paper's by three cited facts. The repository
+says so. The right way to read the pair is not ``the Lean checked the paper'' but
+``the Lean checked a statement, and the paper explains how that statement
+relates to the one it proves''.
+\end{mythbox}
+
+\section{What the paper proves that the formal statement does not}
+
+The gap is not small, and it runs in both directions. The formal hypothesis is
+stronger than the paper's; the formal conclusion is weaker. Neither document
+dominates the other.
+
+\textbf{No rate.} The $(T-t)^{-1/4}$ two-sided estimate is the paper's most
+striking quantitative claim and it is absent from the formal statements.
+\code{lean/README.md:51--53}: ``Conversely, the rate and the convergence to the
+profile, which Theorem 1.1 gives, are not part of the formal statements.''
+
+\textbf{No convergence to the profile.} The second bound of (1.6), equivalently
+the exponential convergence in self-similar variables, has no formal counterpart.
+
+\textbf{No smooth profile.} The formal Theorem 7.1 stops at a weak solution of the
+profile equation. The paper's Theorem 7.1 gives a smooth profile with the identity
+as its isometry, explicit bounds on its distance to the approximate profile, and
+the symmetries the certificate prescribes. The repository is precise about this
+(\code{lean/README.md:71--79}):
+
+\begin{quote}
+\small
+The formal statement stops at a weak profile: it records neither that the solution
+is close to the candidate nor that it is smooth. The paper proves the smoothness
+in Proposition 7.11, by standard regularity theory for the Navier--Stokes
+equations: the solution satisfies the integral formulation of the equations, it is
+smooth by the regularity theory of Koch, Nadirashvili, Seregin and {S}ver
+k,
+and it has the decay of a profile by the theorem of Chae and Wolf. In the
+formalization this step is not part of any statement file.
+\end{quote}
+
+\textbf{No construction, and no finite-codimension stability.} The paper's
+construction of the mild solution (Propositions 2.1 and 2.2, Lemma 2.3, page 11)
+and the remark that the blow-up is stable in finite codimension are not in the
+Lean package at all.
+
+\textbf{A stronger hypothesis.} In the other direction, the formal hypothesis
+\code{PeriodicSimilarityProfileExists} asks for derivative bounds at three levels
+and a pressure-gradient bound, where the paper's display (1.3) asks for two. The
+repository calls this harmless, and the reason is the paper's own Remark 1.2: the
+bound on $\nabla W$ follows from the bound on $W$ and the profile equation by an
+interior estimate, and the bound on $\nabla^2 W$ follows likewise. But that
+estimate is a emph{cited} result, not a formalised one.
+
+\section{The certificate, and the interval arithmetic behind it}
+
+Everything above is conditional on one thing: a emph{certificate}.
+
+\begin{definition}
+A emph{certificate} is a finite collection of functions and numbers, of the form
+prescribed in Appendix B.1 of the paper, satisfying the conditions of Appendix B.
+\end{definition}
+
+Appendix B exists to make that hypothesis checkable in principle. Its conclusion
+is Proposition B.14 (page 69): data of the prescribed form that satisfy the
+appendix's conditions emph{are} a certificate in the sense of Section 7. The
+formal counterpart is a structure with exactly fifteen named fields,
+\code{CellSystemCondition}, and the theorem
+\code{breakdownOnSpace\_of\cell\_system\_condition} says that data satisfying
+those fifteen conditions give blow-up on $\mathbb{R}^3$; a companion theorem
+gives it on $\mathbb{T}^3$, and a third gives both at once.
+
+The logical shape is therefore a chain:
+
+\begin{center}
+\small
+\begin{tabular}{@{}P{2.05in}P{2.2in}@{}}
+\toprule
+\textbf{In the paper} & \textbf{In the Lean} \\
+\midrule
+Appendix-B-shaped data & \code{CellLayerData} \\
+conditions of Appendix B & \code{CellSystemCondition} (15 fields) \\
+Prop. B.14: these are a certificate & \code{CertCell/} and \code{CellReduction/} \\
+Theorem 7.1: certificate gives a profile & \code{extended\_certificate\_orbit} \\
+Corollary 7.2: profile gives blow-up & \code{breakdown\_on\_space\_of\_weak} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+What is missing is the first row's emph{instance}. The paper says the certificate
+will be released and gives its hash,
+\code{3f7a335b84b6c7631742cacc5343dfcd11cf72f5221ff79b2b9268790b4b22c5}, which
+appears twice in the paper and nowhere in the repository. The repository says
+plainly: ``The formalization contains no data.'' And
+\code{lean/NOTICE} says: ``No certificate is given in this package.''
+
+That the certificate satisfies the conditions is checked by a rigorous
+computation. The paper describes it in one sentence: the interval arithmetic has
+128 bits of precision and uses the Arb library through FLINT. The repository adds
+that this computation ``is not part of the formalization and is not in this
+repository either''.
+
+\begin{takeaway}
+The interval arithmetic is the only bridge between the exact world of the Lean
+kernel and the floating-point world in which the profile was computed. Everything
+upstream of it is floating point and feeds the data; everything downstream is
+exact. That single bridge is outside the kernel and outside the repository.
+\end{takeaway}
+
+\begin{deeper}
+There is a further gap that is easy to miss. The paper never says what the
+interval computation actually checks. No inequality is named, no function, no
+domain, no tolerance. The entire description of the rigorous verification in a
+79-page paper is one sentence on page 4, plus a remark on page 73 that the bounds
+(7.23) for the residuals (7.10) are among the conditions it verifies. Nor is the
+hash usable as specified: the string ``SHA-256'' appears nowhere in the paper or
+the repository, and neither the serialisation nor the file list is given, so even
+a correct release could not be matched unambiguously against the committed hash.
+Both points are on the repository's open issue list.
+\end{deeper}

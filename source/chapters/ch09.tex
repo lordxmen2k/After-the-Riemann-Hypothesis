@@ -1,0 +1,166 @@
+\chapter{The Problem}
+
+Before the claim, the problem. This chapter states the Clay problem precisely,
+defines what a counterexample to it must exhibit, and introduces self-similar
+profiles, which are the mechanism the claim uses. The formalisation's own
+statement of the problem is quoted here, because it is the cleanest formulation
+of the negative answer in the literature.
+
+\section{What the Clay problem asks}
+
+The three-dimensional incompressible Navier--Stokes equations with viscosity
+$\nu > 0$ are
+\[
+  \partial_t u + (u \cdot \nabla)u \;=; \nu \Delta u - \nabla p,
+  \qquad \operatorname{div} u = 0,
+  \qquad u(0, \cdot) = u_0,
+\]
+where $u : [0,T) \times \mathbb{R}^3 \to \mathbb{R}^3$ is the velocity field,
+$p : [0,T) \times \mathbb{R}^3 \to \mathbb{R}$ is the pressure, and $u_0$ is the
+initial datum. The equations are emph{unforced}: there is no source term. This
+matters, because a blow-up result for a forced equation would say nothing about
+the Clay problem.
+
+\begin{definition}
+A datum $u_0$ has emph{finite energy} if
+$\int_{\mathbb{R}^3} |u_0|^2 < \infty$. A emph{smooth solution} on $[0,T)$ is a
+pair $(u,p)$ with $u$ and $p$ smooth on $[0,T) \times \mathbb{R}^3$ satisfying the
+equations above and the initial condition.
+\end{definition}
+
+The Clay Millennium problem asks, in the form that a negative answer would
+settle: for every smooth divergence-free datum of finite energy, does a smooth
+solution exist for all time? Equivalently, does there exist a datum for which no
+such global smooth solution exists? The problem is posed both on $\mathbb{R}^3$
+and on the periodic torus $\mathbb{T}^3$, and the formalisation treats both.
+
+\section{Blow-up, and what a counterexample must exhibit}
+
+\begin{definition}
+A smooth solution emph{blows up at time $T$} if it is smooth on $[0,T)$ and
+cannot be extended to a smooth solution on $[0,T)$ for any $T' > T$.
+\end{definition}
+
+A counterexample to the Clay problem is therefore a datum $u_0$, smooth,
+divergence-free and of finite energy, for which no smooth solution exists on
+$[0,\infty)$. It is worth being exact about the quantifiers, because the
+formalisation's version is not the paper's.
+
+The headline formal statement is the following. It is worth reading in full,
+because it is the cleanest published formulation of what a negative answer to the
+Clay problem means.
+
+\begin{codeblock}
+def BreakdownOnSpace : Prop :=
+  ∀ ν > 0, ∃ u₀ : Space → Space, ContDiff ℝ ∞ u₀ ∧ HasCompactSupport u₀ ∧
+    (∀ x, divergenceAt u₀ x = 0) ∧
+    ¬ ∃ (u : ℝ → Space → Space) (p : ℝ → Space → ℝ), IsSmoothSolution ν u₀ u p ∧
+      ∃ C : ℝ, ∀ t ≥ 0, ∫⁻ x, ENNReal.ofReal (‖u t x‖ ^ 2) ≤ ENNReal.ofReal C
+\end{codeblock}
+
+\noindent with $\code{Space} := \code{EuclideanSpace ℝ (Fin 3)}$, that is
+$\mathbb{R}^3$. Read it aloud: for every positive viscosity there is a smooth,
+compactly supported, divergence-free datum $u_0$ such that there is no smooth
+solution $(u,p)$ whose energy stays bounded by a constant for all time.
+
+Two features of this statement deserve comment, because both differ from the
+paper's Theorem 1.1.
+
+First, it quantifies over emph{every} viscosity $\nu > 0$. The paper normalises
+to viscosity one and rescales. The formal statement is the uniform version, and
+it is the stronger claim in this respect.
+
+Second, and more subtly, it asserts the non-existence of a global smooth solution
+of emph{bounded energy}. That is the right formulation for the Clay problem: the
+Clay problem's positive formulation asks for global regularity of finite-energy
+data, so its negation is the failure of global regularity for such data. The
+statement does not exhibit the solution and does not give a blow-up rate. It says
+that no global smooth solution of bounded energy exists, and it says nothing
+about how fast anything grows. Chapter 10 returns to this.
+
+The torus version drops the energy condition and imposes periodicity instead:
+
+\begin{codeblock}
+def BreakdownOnTorus : Prop :=
+  ∀ ν > 0, ∃ u₀ : Space → Space, ContDiff ℝ ∞ u₀ ∧
+    (∀ i x, u₀ (x + unitVector i) = u₀ x) ∧ (∀ x, divergenceAt u₀ x = 0) ∧
+    ¬ ∃ (u : ℝ → Space → Space) (p : ℝ → Space → ℝ), IsSmoothSolution ν u₀ u p ∧
+      ∀ t ≥ 0, ∀ i x, u t (x + unitVector i) = u t x
+\end{codeblock}
+
+\section{Self-similar profiles}
+
+The mechanism is a self-similar profile. Introduce the similarity variables
+\[
+  s ;=; \log \frac{T}{T-t}, \qquad y ;=; \frac{x}{\sqrt{T-t}},
+\]
+and write the solution in the form
+$u(t,x) = (T-t)^{-1/2} U(s,y)$. In these variables the equations become an
+equation for a profile $W$, and the blow-up is encoded in the scaling.
+
+\begin{definition}
+Fix $S > 0$ and a linear isometry $R \in O(3)$ --- a rotation, or a rotation
+composed with a reflection. A emph{profile with period $S$ and isometry $R$} is
+a pair $(W,q)$ of smooth functions, $W : \mathbb{R} \times \mathbb{R}^3 \to
+\mathbb{R}^3$ not identically zero and $q : \mathbb{R} \times \mathbb{R}^3 \to
+\mathbb{R}$, such that on $\mathbb{R} \times \mathbb{R}^3$
+\[
+  \partial_s W + \tfrac12 W + \tfrac12 (y \cdot \nabla) W - \Delta W
+  + (W \cdot \nabla) W + \nabla q = 0, \qquad \operatorname{div} W = 0,
+\]
+\[
+  W(s+S, y) ;=; R\, W(s, R^{-1} y),
+\]
+and, for a constant $C_W$ and all $(s,y)$,
+\[
+  |W(s,y)| \le C_W (1+|y|)^{-1}, \qquad |\nabla W(s,y)| \le C_W (1+|y|)^{-2}.
+\]
+\end{definition}
+
+Given such a profile, the Eulerian field
+\[
+  u^*_T(t,x) ;=; (T-t)^{-1/2}\, W\left(\log \frac{T}{T-t},\; \frac{x}{\sqrt{T-t}}\right)
+\]
+solves the Navier--Stokes equations for $t < T$ and blows up at $T$. The rate is
+forced by the scaling, and the paper computes it directly:
+$\lVert \nabla u^*_T(t) \rVert_{L^2} = (T-t)^{-1/4} \lVert \nabla W(s,\cdot)
+\rVert_{L^2}$, with the last factor bounded above and below uniformly in $s$.
+That is where the exponent $-1/4$ in Theorem 1.1 comes from. It is not an
+estimate that had to be proved; it is a consequence of the ansatz.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-ns-selfsimilar.png}
+\caption{The self-similar picture. Rescaling in the variables
+$y = x/\sqrt{T-t}$ and $u \mapsto (T-t)^{1/2}u$ turns the solution into a
+profile $W$ that is fixed as $t \to T$; the physical solution concentrates and
+its gradient grows like $(T-t)^{-1/4}$.}
+\label{fig:ns-selfsimilar}
+\end{figure}
+
+The convergence statement is equally clean in these variables. The paper's second
+bound in (1.6), namely
+$\lVert \nabla(u(t) - u^*_1(t)) \rVert_{L^2} \le C(1-t)^{\kappa - 1/4}$,
+reads in self-similar variables as
+$\lVert \nabla(U(s,\cdot) - W(s,\cdot)) \rVert_{L^2} \le C e^{-\kappa s}$.
+So the rescaled solution converges to the profile at an exponential rate in the
+similarity time.
+
+\begin{takeaway}
+The whole claim reduces to one existence question: does a profile $(W,q)$ of the
+kind above exist? Given a profile, the blow-up solution is constructed by
+standard arguments, and the rate $(T-t)^{-1/4}$ follows from the scaling. The
+difficulty is entirely in the existence of the profile, and that is what the
+certificate is for.
+\end{takeaway}
+
+\begin{deeper}
+It is worth noticing what is emph{not} part of this reduction. The reduction
+does not construct the profile; it says that if one exists, then there is
+blow-up. Nor does it say anything about how the profile is to be found. The
+paper's answer is that the profile is obtained from a emph{certificate}: a
+finite collection of functions and numbers satisfying finitely many explicit
+conditions, whose existence is checked by a rigorous numerical computation. The
+architecture is the standard one for computer-assisted proofs in analysis, and
+the next two chapters are about exactly how much of it has been released.
+\end{deeper}

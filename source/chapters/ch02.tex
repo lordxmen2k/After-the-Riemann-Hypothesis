@@ -99,6 +99,18 @@ comprehensible, or whether the strategy is the one the paper describes. The Eule
 formalisation states its own position: ``Both are checked by the Lean kernel
 relative to the statements encoded; neither is human-reviewed.''
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-trust-chain.png}
+\caption{The trust chain every project in this book is built on, and the three
+things that fall outside it. The chain is checkable end to end: a trusted statement
+file, an untrusted proof development, a comparator that verifies statement identity,
+the permitted axioms and an independent kernel replay, and the three standard
+axioms. Definitions written by hand, undischarged hypotheses and human review sit
+outside it, and a kernel has no opinion about any of them.}
+\label{fig:trust-chain}
+\end{figure}
+
 \begin{mythbox}
 The myth is that a formalisation removes the need to read the paper. In every one
 of these four projects the formal statement and the paper's statement differ --- in

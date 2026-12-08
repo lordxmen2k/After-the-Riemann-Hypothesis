@@ -86,7 +86,9 @@ five results and the three verification regimes they sit in.
 ### 11. Reading the formalisation
 - 11.1 The formalisation came first
 - 11.2 PeriodicSimilarityProfileExists, the hypothesis everything rests on
-- 11.3 Thirteen differences between the formal and the paper's certificate
+- 11.3 Thirteen differences: the authors' own unformalised comparison (lean/README.md:68;
+  the count is asserted in prose, three examples are named, no list exists, and the
+  README disclaims formal status)
 - 11.4 Where the formal statement is weaker than the paper's Theorem 7.1
 - 11.5 What is not in the repository
 - 11.6 The patched package that was never rebuilt

@@ -1,0 +1,301 @@
+\chapter{Reading the Formalisation}
+
+This is the chapter that explains the status label. The Navier--Stokes entry is
+the only one of the five problems marked emph{Claimed} rather than disproved or
+verified, and the reason is not that the formalisation is small or
+incomplete --- it is enormous --- but that the chain from the formal statement
+to the mathematical claim has a link that nobody outside the authors' group can
+see.
+
+\begin{deeper}
+A word on method. This development was not compiled for this book. It has 2,271
+Lean files and 616,060 lines of Lean, and its own documentation says that ``a
+full build needs a great deal of memory and time''. The host used here has two
+CPUs and five gigabytes of RAM. Everything in this chapter therefore rests on
+close reading of the committed source --- commit \code{ad53419} --- together with
+the repository's own records and the paper. Where a claim would require running
+the code, this chapter says so rather than asserting the outcome.
+\end{deeper}
+
+\section{The scale of the development}
+
+The repository is one commit. It holds 2,285 files, of which 2,271 are Lean,
+624,233 lines in total and 616,060 of them Lean. The toolchain is
+\code{leanprover/lean4:v4.33.1} and Mathlib is pinned at
+\code{0df444a360eaa60ab8c11dca51a86af692955474}.
+
+The layout mirrors the logical chain. The statement layer is a dozen files at the
+top of \code{lean/}; the proof library \code{lean/Breakdown/} holds 2,259 files
+and 601,385 lines. The largest subdirectories are the ones that do the
+certificate work: \code{CertCell/} (462 files, 123,030 lines) for the Appendix-B
+cell data, \code{Cert/} (354 files, 111,836 lines) for the certificate itself,
+and \code{CellReduction/} (127 files) for the reduction from cell data to a
+certificate. A further 846 files across \code{Frac/}, \code{FracCell/} and
+\code{FracCert/} concern fractional dissipation and are not used by the paper.
+
+The discipline is the challenge/solution pattern of Chapter 2, and it is applied
+seriously. There are 24 occurrences of \code{sorry}, all of them in the statement
+layer, in ten files, and none in \code{Breakdown/} or \code{Solution.lean}.
+There is not a single \code{axiom} declaration anywhere in the repository: the
+only occurrences of the word are the 27 \code{#print axioms} commands in
+\code{lean/scripts/PrintAxioms.lean}. Six \code{comparator*.json} files pair
+statement modules with \code{Solution.lean}, and every one of them permits exactly
+the three standard axioms \code{propext}, \code{Quot.sound} and
+\code{Classical.choice}.
+
+\section{The formalisation came first}
+
+The order of events is unusual and the repository states it plainly
+(\code{lean/README.md:3--10}):
+
+\begin{quote}
+\small
+The formalization came first: a first draft of the paper was obtained from the
+Lean proof, and the paper was then rewritten, with standard results cited in place
+of proofs and with simpler arguments in several places. The proofs here therefore
+do not follow the proofs of the paper. What the two have in common is their
+statements.
+\end{quote}
+
+This has a consequence that is easy to overlook: the paper is not an independent
+check on the Lean, and the Lean is not an independent check on the paper. The two
+documents share a common ancestor. The paper's acknowledgments credit an
+AI-assisted drafting process, and its Section 1.6 states that Anthropic models
+were used throughout and no others.
+
+The proofs differ in ways the repository documents. Where the paper proves
+Proposition 7.10 with the Schauder--Tychonoff fixed point theorem applied to the
+parameter and the quadratic term together in a weak topology, the formalisation
+uses a contraction for each value of the parameter and a fixed point theorem for a
+box in $\mathbb{R}^k$. And throughout, the paper cites standard results that the
+formalisation proves from Mathlib: the smoothing estimates of the heat flow, the
+local theory of the equations, the equivalence of the differential and integral
+formulations.
+
+\section{The hypothesis everything rests on}
+
+The whole development is conditional on one proposition. It is short enough to
+quote in full, and it is the single most important object in this chapter.
+
+\begin{codeblock}
+def PeriodicSimilarityProfileExists : Prop :=
+  ∃ (W : ℝ → Space → Space) (q : ℝ → Space → ℝ) (P : ℝ) (R : Space ≃ₗᵢ[ℝ] Space) (C : ℝ),
+    0 < P ∧
+    ContDiff ℝ ∞ (fun z : ℝ × Space => W z.1 z.2) ∧
+    ContDiff ℝ ∞ (fun z : ℝ × Space => q z.1 z.2) ∧
+    (∀ s y, SimilarityResidual W q s y = 0) ∧
+    (∀ s y, divergenceAt (W s) y = 0) ∧
+    (∀ s y, W (s + P) y = R (W s (R.symm y))) ∧
+    (∃ s y, W s y ≠ 0) ∧
+    (∀ s y, ∀ j ≤ 2, ‖iteratedFDeriv ℝ j (W s) y‖ ≤ C / (1 + ‖y‖) ^ (j + 1)) ∧
+    (∀ s y, ‖fderiv ℝ (q s) y‖ ≤ C / (1 + ‖y‖) ^ 3)
+\end{codeblock}
+
+In words: there exist a velocity profile $W$, a pressure $q$, a positive period
+$P$, a linear isometry $R$ of $\mathbb{R}^3$ and a constant $C$, such that both
+fields are smooth; the self-similar residual vanishes identically; $W$ is
+divergence-free; $W$ is periodic in the similarity time up to the isometry $R$;
+$W$ is not identically zero; the first three derivatives of $W$ decay like
+$(1+|y|)^{-1-j}$; and the gradient of $q$ decays like $(1+|y|)^{-3}$.
+
+The residual is the profile equation of Chapter 9, written as a function:
+
+\begin{codeblock}
+def SimilarityResidual (W : ℝ → Space → Space) (q : ℝ → Space → ℝ) (s : ℝ) (y : Space) : Space :=
+  deriv (fun σ => W σ y) s + (1 / 2 : ℝ) • W s y + (1 / 2 : ℝ) • fderiv ℝ (W s) y y
+    - sumSecondPartialsAt (W s) y + advectionAt (W s) y + gradientAt (q s) y
+\end{codeblock}
+
+Note that \code{fderiv ℝ (W s) y y} is the directional derivative of $W$ along
+$y$ itself, which is the term $\tfrac12 (y \cdot \nabla) W$.
+
+The declaration appears twice, character for character: once in the statement
+file \code{lean/Challenge.lean:51} and once in the library
+\code{lean/Breakdown/Defs.lean:51}. It is used as a hypothesis in eleven places,
+spanning the uniqueness route on $\mathbb{R}^3$, the torus route, and the
+far-field decay argument. There is also a weak counterpart,
+\code{WeakPeriodicSimilarityProfileExists}, which replaces smoothness by
+measurability, $L^6$ and $L^2$ bounds and a distributional form of the equation,
+and which is what the certificate route actually produces.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-ns-chain.png}
+\caption{The Navier--Stokes trust chain, in the same visual grammar as
+Figure~\ref{fig:trust-chain}. The links marked in amber are the ones that are
+absent: the certificate data, the interval-arithmetic verification of the
+Appendix-B conditions, and a rebuild of the patched package.}
+\label{fig:ns-chain}
+\end{figure}
+
+\section{Thirteen differences: the authors' own unformalised comparison}
+
+The repository makes a specific numerical claim about how its certificate
+definition differs from the paper's. It is the only place in the entire tree
+where the word ``thirteen'' appears, and it is worth quoting in full, because
+almost everything about it is more careful than the number suggests
+(\code{lean/README.md:63--69}):
+
+\begin{quote}
+\small
+There are two differences with the paper. The first is in the definitions. The
+formal certificate asks at least as much as the definition of the paper.
+Among other things, it asks that the approximate profiles be continuously
+differentiable in all variables with a weak second derivative that satisfies a
+third decay bound, that the residual be one explicit field, and that the fields
+$e_k$ be orthonormal with weights. There are thirteen such differences. This is a
+comparison of two definitions, made by reading them, and not a formal statement.
+\end{quote}
+
+Three things follow, and all three matter.
+
+First, the claim is about emph{definitions}, and it is one of two differences
+the repository identifies. The second, in the conclusions, is the subject of the
+next section.
+
+Second, the passage names three examples and does not enumerate thirteen. No
+enumeration exists anywhere: not in the repository, not in the paper, not in
+\code{lean/NOTICE}. A reader who goes looking for the list will not find it.
+
+Third, the authors disclaim it themselves. It is a comparison made by reading
+two definitions, and it is not a formal statement. Nothing checks it, and
+nothing can.
+
+A side-by-side reading of \code{IsExtendedCertificate} against Section 7 of the
+paper does turn up further differences beyond the three named --- the pressure is
+replaced by a field orthogonal to all smooth compactly supported divergence-free
+test fields; the coercive estimate is stated for a model profile rather than the
+candidate; the multipliers carry a weight; the slope and inclusion conditions are
+replaced by conditions on finitely many adjoint fields and a frame matrix. But
+this book's enumeration is not the authors' thirteen, and there is no way to
+check that it is, because the authors' list is not written down. The honest
+statement is the README's own: there are thirteen, here are three, and the
+comparison is informal.
+
+\begin{mythbox}
+The myth is that ``thirteen differences'' is a list a reader can audit. It is a
+count in prose, with three examples attached, in a document that explicitly
+disclaims formal status. It is evidence that the authors compared their two
+definitions carefully. It is not evidence that can be checked, and a reviewer who
+found a fourteenth would be contradicting a sentence, not a theorem.
+\end{mythbox}
+
+\section{Where the formal statement is weaker}
+
+The second difference is in the conclusions, and here the formalisation is
+strictly weaker. The paper's Theorem 7.1 (page 35) says that a certificate yields
+a smooth profile $(W,q)$ with period $S = S(\alpha)$ and isometry $I$, together
+with the bound (7.38) on its distance from the approximate profile and the
+symmetry relation (7.39). The formal statement yields
+\code{WeakPeriodicSimilarityProfileExists} and stops.
+
+The step the paper takes and the formalisation does not is Proposition 7.11: the
+passage from a weak solution of the profile equation to a smooth profile, by the
+regularity theory of Koch, Nadirashvili, Seregin and {S}ver
+k for
+smoothness and the theorem of Chae and Wolf for the decay. In the formalisation
+that step ``is not part of any statement file''.
+
+What makes this more than a bookkeeping difference is where it is and is not
+proved. On the torus, the library does contain the bridge:
+\code{periodicLerayProfileExists\_of\_weak} turns a weak profile into a
+periodic one. On $\mathbb{R}^3$, the formalisation sidesteps it entirely:
+\code{breakdown\_on\_space\_of\_weak} goes directly from a weak profile to
+\code{BreakdownOnSpace}, using the weak-profile route built from twenty-three
+named hypotheses. A reader of \code{Challenge.lean} alone therefore sees a
+statement about weak profiles and has to take on trust that the bridge to the
+paper's smooth-profile theorem is sound.
+
+\section{What is not in the repository}
+
+The list of what is absent is short and decisive.
+
+\textbf{No data.} No certificate, no JSON, no arrays, no binary artefacts. The
+complete set of non-Lean, non-PDF files in the tree is eleven files: two
+\code{.gitignore} and README files, \code{lean/NOTICE}, six
+\code{comparator*.json}, the manifest, the lakefile and the toolchain file. The
+only pictures of the certificate anywhere are Figures 1--4 of the paper.
+
+\textbf{No verification code.} The 128-bit Arb/FLINT interval arithmetic is not
+in the repository and is not announced for release.
+
+\textbf{No paper source.} Stated explicitly.
+
+\textbf{No licence.} There is no \code{LICENSE} or \code{COPYING} file anywhere,
+and the GitHub API reports a null licence. An open issue asks for one.
+
+\textbf{No CI, and no axiom output.} There is no \code{.github/} directory and no
+workflow file anywhere in the tree. \code{lean/scripts/PrintAxioms.lean} contains
+27 \code{#print axioms} commands, but neither README mentions the script, no
+build instruction anywhere says how to run it, and no output is recorded. The
+axiom lists are therefore emph{declared} --- every comparator permits only the
+three standard axioms, and no \code{axiom} declaration exists in the tree --- but
+they are not emph{verified} anywhere in the released material.
+
+\textbf{A gap in the comparator coverage.} \code{lean/NOTICE} records that five
+auxiliary facts and three consequences are listed in no comparator file. Two of
+the three consequences are the ones that matter most:
+\code{certificate\_breakdown\_on\_space} and
+\code{extended\_certificate\_breakdown\_on\_space}, the theorems that connect a
+certificate to the paper's conclusion. They are proved, but their statements are
+not compared against anything.
+
+\section{The patched package that was never rebuilt}
+
+The last item is the one a reviewer will find first, and it is a single sentence
+in the root README:
+
+\begin{quote}
+\small
+The package is the one of the paper's working repository, with one patch of 20
+November 2026 applied to the cell-layer statements and to the library proofs that
+depend on them: the weight of one bound becomes $(|m| + \tfrac12)^2$ in place of
+$m^2 + \tfrac14$, one constant of a cell may be zero, and the set of the harmonics
+of the model in a cell is restricted to those that do not vanish there. Appendix B
+of the paper states the conditions in this patched form. emph{The patched package
+was not rebuilt when this repository was assembled.}
+\end{quote}
+
+Read that last sentence carefully. The repository as shipped is the authors'
+working package with a patch applied to the statement files emph{and to the
+library proofs that depend on them}. The patched package was never compiled. With
+no CI in the tree, there is no machine-checked evidence anywhere that the code as
+released builds at all.
+
+\section{What a sceptical reader would press on}
+
+The repository's open issues are the best available record of where the argument
+is weakest, and two of them are substantive.
+
+Issue 2 reports that Proposition B.1 is stated without the joins across the plane
+$y_3 = 0$. The reporter constructs an explicit counterexample --- a piecewise
+polynomial weight with a kink on that plane, and a specific test field --- and
+computes by interval arithmetic that the two sides of (B.20) differ by
+$674.176c > 0$. The point is not that the Lean is wrong. It is that the paper's
+Appendix B gives the weights separately for $y_3 \ge 0$ and $y_3 < 0$ and says
+nothing about the join, while the Lean statement does require it, through
+\code{IsJoinedScalar.same\_t} and \code{plane\_joins}. Issue 3 reports a second,
+independent counterexample isolating the $D$ term. In both cases the Lean
+statement is the stronger and correct one, and the printed appendix is silent ---
+which is a problem, because the appendix claims that its conditions are the
+hypothesis of the formal statement.
+
+Issue 8 makes the point about the hash: the algorithm is never named, the
+serialisation is unspecified and the file list is unspecified, so even a correct
+release could not be matched against the committed hash. Issues 6 and 9 ask for
+the certificate and the verification code; issue 9 reports that a third party has
+already built a verifier against the described format and is waiting for a
+schema. Issue 1 asks for every paper lemma to be linked to its formal
+counterpart, so that semantic alignment can be assessed rather than assumed. It
+is unanswered, and it is the right question.
+
+\begin{takeaway}
+What has been established is a reduction, not the theorem. The Lean development
+proves that if data of a specified form satisfy fifteen explicit conditions, then
+there exist initial data for which no global smooth solution of bounded energy
+exists. It does not prove that such data exist. The certificate that would supply
+them is unreleased, the computation that would verify it is unreleased, the
+package that contains the proof of the reduction was never rebuilt, and the paper
+and the formalisation share a common ancestor rather than checking each other.
+Every one of those facts is stated by the authors themselves.
+\end{takeaway}
