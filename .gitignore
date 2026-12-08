@@ -1,0 +1,12 @@
+lean/
+*.aux
+*.log
+*.out
+*.toc
+*.idx
+*.ilg
+*.ind
+source/generated.tex
+source/.wordcount
+build/__pycache__/
+*.pyc
