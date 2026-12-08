@@ -1,0 +1,15 @@
+build: XeLaTeX preamble, fonts, and a smoke-test page
+
+Trim 6 x 9 in (432 x 648 pt), dark ground, one palette of named tokens, one
+type scale. Identity macros carry the title, author, imprint, edition, licence
+and DOI; the DOI lives in exactly one field, bookDOI in source/preamble.tex.
+
+Verified on a smoke-test page: exit 0, no LaTeX errors, zero missing
+characters, all four fonts embedded (Outfit-Regular, Outfit-Bold,
+DejaVuSansMono, XCharter-Math), inline and display math rendering, code block
+with left rule, callout box.
+
+Three preamble defects found and fixed during the smoke test: bookmarksdepth
+is a hyperref option and not a counter; mathtools must load before amsthm;
+and the ragged-right column type redefined the primitive r column, which
+array warns about.

@@ -1,0 +1,193 @@
+% Preamble for "After the Riemann Hypothesis".
+% XeLaTeX + fontspec + unicode-math. Trim 6 x 9 in. Dark ground.
+% The DOI lives in exactly one field: ookDOI. Everything else reads it from here.
+
+\documentclass[11pt,oneside]{book}
+
+\usepackage{geometry}
+\geometry{
+  paperwidth=6in, paperheight=9in,
+  inner=0.80in, outer=0.60in, top=0.85in, bottom=0.85in
+}
+
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{seqsplit}
+\usepackage{eso-pic}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{framed}
+\usepackage{makeidx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+\makeindex
+
+%% ---------------------------------------------------------------- identity
+
+\newcommand{\bookTitle}{After the Riemann Hypothesis}
+\newcommand{\bookSubtitle}{The Jacobian Conjecture, Two Thirds of the Zeta Zeros,
+  Navier--Stokes, and the Euler Singularity: Levent Alp\"oge's Other Problems,
+  Read from the Lean}
+\newcommand{\bookAuthor}{Gerald Enrique Nelson Mc Kenzie}
+\newcommand{\bookImprint}{Tico Internet LLC}
+\newcommand{\bookEdition}{2026 First Edition}
+\newcommand{\bookLicense}{Apache-2.0}
+\newcommand{\bookDOI}{10.5281/zenodo.24963300}
+\newcommand{\bookFactsDate}{8 December 2026}
+\newcommand{\bookCopyright}{\copyright\ 2026 Gerald Enrique Nelson Mc Kenzie}
+\newcommand{\bookRepo}{https://github.com/lordxmen2k/After-the-Riemann-Hypothesis}
+
+%% ----------------------------------------------------------------- palette
+
+\definecolor{pagebg}{HTML}{10151C}
+\definecolor{panel}{HTML}{18202B}
+\definecolor{edge}{HTML}{2C3A4B}
+\definecolor{accent}{HTML}{6FB3D2}
+\definecolor{bodytext}{HTML}{DDE3EA}
+\definecolor{dimtext}{HTML}{8A97A8}
+\definecolor{gridcol}{HTML}{243040}
+\definecolor{amber}{HTML}{D9A441}
+
+\color{bodytext}
+\pagecolor{pagebg}
+
+%% ------------------------------------------------------------------- fonts
+
+\setmainfont{Outfit}[
+  Path = fonts/,
+  UprightFont = Outfit-Regular.ttf,
+  BoldFont = Outfit-Bold.ttf,
+  ItalicFont = Outfit-Light.ttf,
+  BoldItalicFont = Outfit-Medium.ttf
+]
+\setsansfont{Outfit}[
+  Path = fonts/,
+  UprightFont = Outfit-Regular.ttf,
+  BoldFont = Outfit-Bold.ttf
+]
+\setmonofont{DejaVuSansMono}[
+  Path = fonts/,
+  UprightFont = DejaVuSansMono.ttf,
+  BoldFont = DejaVuSansMono-Bold.ttf,
+  Scale = 0.82
+]
+\setmathfont{XCharter-Math.otf}[Path = fonts/]
+
+%% -------------------------------------------------------------- type scale
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55\baselineskip}
+\linespread{1.14}
+
+\titleformat{\chapter}[display]
+  {\sffamily\bfseries\LARGE\color{accent}}
+  {\sffamily\small\color{dimtext}\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {0.6ex}
+  {\titlerule\vspace{0.9ex}}
+
+\titleformat{\section}
+  {\sffamily\bfseries\large\color{bodytext}}{\thesection}{0.7em}{}
+\titleformat{\subsection}
+  {\sffamily\itshape\normalsize\color{accent}}{\thesubsection}{0.6em}{}
+
+\titlespacing*{\chapter}{0pt}{-1.2em}{1.6em}
+\titlespacing*{\section}{0pt}{1.5em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
+
+%% ------------------------------------------------------------ running heads
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\scriptsize\color{dimtext}\bookTitle}
+\fancyhead[R]{\sffamily\scriptsize\color{dimtext}\leftmark}
+\fancyfoot[C]{\sffamily\scriptsize\color{dimtext}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{edge}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+%% ------------------------------------------------------------- code and idx
+
+\newcommand{\code}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\idx}[1]{\index{#1}}
+\newcommand{\tboxplus}{\mathbin{\boxplus}}
+
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{
+  breaklines=true,
+  breakanywhere=true,
+  fontsize=\small,
+  formatcom=\color{dimtext},
+  frame=leftline,
+  framerule=1.2pt,
+  rulecolor=\color{edge},
+  xleftmargin=9pt,
+  baselinestretch=1.02
+}
+\renewenvironment{leftbar}
+  {\def\FrameCommand{\textcolor{edge}{\vrule width 2pt}\hspace{8pt}}%
+   \MakeFramed{\advance\hsize-\width \FrameRestore}}
+  {\endMakeFramed}
+
+%% ---------------------------------------------------------------- callouts
+
+\newenvironment{takeaway}
+  {\begin{leftbar}\sffamily\small\color{bodytext}\textbf{\color{amber}Key takeaways.}\ }
+  {\end{leftbar}}
+
+\newenvironment{mythbox}
+  {\begin{leftbar}\sffamily\small\color{bodytext}\textbf{\color{accent}Common myth, straightened out.}\ }
+  {\end{leftbar}}
+
+\newenvironment{deeper}
+  {\begin{leftbar}\sffamily\small\color{bodytext}\textbf{\color{dimtext}Deeper.}\ }
+  {\end{leftbar}}
+
+\newenvironment{seamnote}
+  {\begin{leftbar}\sffamily\small\color{bodytext}\textbf{\color{dimtext}Seam.}\ }
+  {\end{leftbar}}
+
+%% ------------------------------------------------------------------ tables
+
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{R}{>{\RaggedRight\arraybackslash}r}
+
+%% ---------------------------------------------------------- outline / toc
+
+\setcounter{tocdepth}{2}
+
+%% ------------------------------------------------------------------ covers
+
+\newcommand{\fullbleed}[1]{%
+  \AddToShipoutPictureBG*{%
+    \AtPageLowerLeft{%
+      \includegraphics[width=\paperwidth,height=\paperheight]{#1}}}}
+
+%% ------------------------------------------------------------------- misc
+
+\hypersetup{
+  pdftitle={\bookTitle},
+  pdfauthor={\bookAuthor},
+  pdfsubject={Jacobian conjecture; zeta zeros; Navier-Stokes; Euler singularity;
+              Lean 4; formal verification},
+  pdfkeywords={Levent Alpoge, Jacobian conjecture, Riemann zeta function,
+               Navier-Stokes, Euler equations, Lean 4, Mathlib, formal verification,
+               machine-checked proof, comparator},
+  pdfcreator={\bookImprint},
+  bookmarksdepth=2,
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  citecolor=accent
+}
+
+\newcommand{\Alpoge}{Alp\"oge}
