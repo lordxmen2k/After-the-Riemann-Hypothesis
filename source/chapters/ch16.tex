@@ -1,0 +1,132 @@
+\chapter{Open Questions}
+
+Every one of the four results is waiting on something, and in each case the thing
+it is waiting on is specific, checkable, and stated by the authors themselves.
+This chapter lists them, because a book that audits four claims should end by
+saying exactly what would settle each one.
+
+\section{The certificate}
+
+The Navier--Stokes claim is one artefact away from being closed, and that artefact
+is a data set. Four things would have to happen, and none of them is a
+mathematical problem.
+
+\textbf{Release the data.} The certificate consists of data of the form of
+Appendix B.1 satisfying the conditions of Appendix B. Until it exists publicly,
+the formalisation proves a reduction and not the theorem.
+
+\textbf{Specify the hash.} The paper commits to a hash but never names the
+algorithm, the serialisation, or the file list. As an open issue on the
+repository observes, until that is specified even a correct release cannot be
+matched unambiguously against the committed hash, so independent verification
+cannot begin on the day the data land. This is a five-minute fix that is currently
+blocking a multi-month one.
+
+\textbf{Release the verification code.} The 128-bit Arb/FLINT computation that
+checks the Appendix-B conditions is described in one sentence in the paper and is
+not in the repository. It is the only bridge between the floating-point world in
+which the profile was computed and the exact world of the kernel, and it is the
+part a third party most needs.
+
+\textbf{Reconcile Appendix B with the formal statement.} The appendix says its
+conditions are the hypothesis of the formal statement. Two open issues show that
+they are not the same: the appendix gives its weights separately for $y_3 \ge 0$
+and $y_3 < 0$ and says nothing about the join across that plane, while the Lean
+statement requires a join condition, and without it the printed inequality is
+false. In both reported cases the Lean statement is the stronger and correct one.
+The appendix should be brought into line with the formalisation, or the
+identification should be withdrawn.
+
+A further request, unanswered, deserves to be recorded because it is the right
+question: an open issue asks that every lemma in the paper be linked to its formal
+counterpart, so that semantic alignment can be assessed rather than assumed. The
+top-level theorem is compared by the comparator. Nothing compares the two proofs
+step by step, and for a development whose proofs deliberately differ from the
+paper's, that is the gap that matters.
+
+\section{The human review}
+
+The Euler formalisation states its own position: both of its formalisations are
+checked by the Lean kernel relative to the statements encoded, and neither is
+human-reviewed. Three things would change that.
+
+First, a person reads the proof. This is not a formality. A kernel check
+establishes that the proof is correct; it does not establish that the strategy is
+the one described, that the definitions are the intended ones, or that the
+hypotheses are the natural ones. The two-thirds formalisation is the model here:
+it carries an audit record and a machine-readable statement-by-statement
+correspondence, which is what makes a review possible at all.
+
+Second, a clean build on ordinary hardware. The Euler repository records that Lake
+exited with code 133 on the host used for the original checkpoint, and ships a
+fallback checker for hosts where Lake fails. A development that could not be built
+on its own original host has an open reproducibility question, and the fallback is
+a workaround rather than an answer.
+
+Third, the Navier--Stokes package needs to be compiled at all. The patched package
+was never rebuilt when the repository was assembled, and there is no continuous
+integration in the tree. Whatever else is true, the code as shipped has never been
+shown to compile.
+
+\section{The statements that are true but unproved}
+
+A short list of assertions that this book believes are very likely true, that the
+authors assert, and for which no proof exists in any released artefact. They are
+not errors. They are the honest boundary of what has been published.
+
+\textbf{That the certificate exists.} The paper commits to a hash for it. The
+repository says it is not there. Nobody outside the authors' group has seen it.
+
+\textbf{That the Navier--Stokes solution blows up at rate $(T-t)^{-1/4}$.} This is
+the paper's headline quantitative claim. It is proved in the paper, and it is not
+in the formal statements at all. A formalist would say that what has been
+formalised is the much weaker assertion that there exist data for which no global
+smooth bounded-energy solution exists.
+
+\textbf{That the weak profile is smooth.} The paper proves this by citing the
+regularity theory of Koch, Nadirashvili, Seregin and {S}ver
+k and the decay
+theorem of Chae and Wolf. In the formalisation the step is not part of any
+statement file; it is proved in the library on the torus and bypassed entirely on
+$\mathbb{R}^3$.
+
+\textbf{The six statements on the zeros of $\xi'$.} The two-thirds repository
+carries a second topic: six statements about the zeros of the derivative of the
+completed zeta function, laid out in the same challenge/solution pattern and
+checked with the comparator. The repository is explicit that they are not part of
+the submission. They are proved, checked, and unpublished.
+
+\section{Two facts this book could not settle}
+
+Two discrepancies are recorded rather than resolved, because resolving them would
+mean choosing a source over another without evidence.
+
+The first is the date of the Jacobian announcement. Gao's abstract says the
+conjecture was refuted by Alpöge on 19 July 2026; the Archive of Formal Proofs
+entry dates the announcement 20 July 2026; the isitsolved list says 19 July. All
+three are in the text of Chapter 3.
+
+The second is whether the certificate has been released since the repository was
+assembled. The paper says it will be released soon. The repository's last push is
+20 November 2026 and the data are absent from the tree examined for this book.
+Two open issues ask for a timeline and no answer is on the record.
+
+\begin{takeaway}
+Three of the four results are waiting on a person, and one is waiting on a file.
+The Jacobian counterexample is finished. The two-thirds theorem is finished as a
+formalisation and has an outstanding second topic. The Euler singularity needs a
+reader and a clean build. The Navier--Stokes claim needs a certificate, a hash
+specification, a verification program, and a rebuild --- and until those arrive,
+what exists is a very large, very careful reduction to a computation nobody has
+seen.
+\end{takeaway}
+
+\begin{deeper}
+There is a sense in which the four results are a single experiment. Each one takes
+a statement that a field has argued about for decades, encodes it in a language a
+machine can check, and then discovers that the hard part was never the proof. It
+was the statement: what exactly is being claimed, what it depends on, and who has
+checked the parts that are not mathematics. The kernel settles the proof. It
+cannot settle the rest, and the rest is where all four of these results actually
+stand or fall.
+\end{deeper}

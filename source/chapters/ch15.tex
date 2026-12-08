@@ -1,0 +1,123 @@
+\chapter{What the Four Results Have in Common}
+
+The four results were produced by different groups, on different toolchains, in
+different areas of mathematics. Set side by side they are less alike than the
+headlines suggest, and the ways they differ are the subject of this chapter.
+
+\section{The discipline they share}
+
+All four use the same two-layer discipline. A small statement file states the
+theorems with their proofs replaced by \code{sorry}; a large development proves
+them; a comparator checks that the two statements are the same declaration, that
+only the three standard axioms are used, and that an independent kernel accepts
+the proof. Every one of the four reports the same axiom set: \code{propext},
+\code{Classical.choice}, \code{Quot.sound}. None reports \code{sorryAx}.
+
+That is a real achievement and it should not be understated. It means that in all
+four cases, no proof step is missing from the statement as written, and the
+statement was checked against a separate file that a reader can read in an
+afternoon. The Navier--Stokes development is the extreme case: 24
+\code{sorry}s, all in the statement layer, and not one \code{axiom} declaration
+in 616,060 lines of Lean.
+
+\section{What a kernel check buys, and what it does not}
+
+\begin{takeaway}
+A kernel check tells you that a proof of emph{a statement} is correct. It tells
+you nothing about whether the statement is the one you meant.
+\end{takeaway}
+
+Across the four results, the statement and the paper's claim coincide closely in
+one case, approximately in two, and not at all in the fourth.
+
+For the emph{Jacobian counterexample}, the statement is the claim. The map is
+explicit, the determinant is a constant, three distinct points have one image.
+There is nothing to misstate, and three independent systems --- two Lean
+developments and an Isabelle/HOL entry in the Archive of Formal Proofs --- agree.
+
+For the emph{two-thirds theorem}, the statements are the paper's, but the labels
+are not: the repository's theorems A to E do not correspond to the paper's
+numbering, and the same constant $5/6$ is derived by two different routes in the
+two documents. Neither is an error. Both are the kind of thing that a reader
+cross-referencing the two would get wrong.
+
+For the emph{Euler singularity}, the formalisation and the paper are in
+one-to-one correspondence by construction, enforced by a checker over a ledger.
+That is the strongest statement-to-statement discipline of the four.
+
+For emph{Navier--Stokes}, the formal statement is a different theorem from the
+paper's. It has no rate, no convergence to the profile, and no smooth profile; it
+quantifies over every viscosity where the paper normalises to one; and its
+hypothesis is stronger. The repository says all of this.
+
+\section{The gap between ``no sorry'' and ``checked''}
+
+It is tempting to treat ``the build is sorry-free'' as the finish line. The four
+results show why it is the starting line.
+
+\textbf{No missing steps is not the same as a discharged hypothesis.} The
+Navier--Stokes development is sorry-free and proves a conditional statement. The
+hypothesis is discharged by data that do not exist publicly.
+
+\textbf{A statement check is not a definition check.} The two-thirds formalisation
+inlines its complete definition layer so that the comparator sees the same names
+on both sides. That is careful engineering, and it is about emph{identity}, not
+about emph{correctness}: the comparator cannot tell whether \code{zeroMult} is the
+multiplicity the analytic number theorists mean.
+
+\textbf{A kernel check is not a rebuild.} The Navier--Stokes repository states
+that its patched package was never rebuilt, and it has no continuous
+integration. So the code as shipped has no machine-checked evidence of compiling
+at all.
+
+\textbf{A kernel check is not a reading.} The Euler formalisation says in its own
+README that both of its formalisations are checked by the Lean kernel relative to
+the statements encoded, and that neither is human-reviewed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-status-matrix.png}
+\caption{The four results against the seven questions a reader should ask. A
+filled mark is yes, an amber mark is no or only partial, and a dim mark is not
+applicable. Read down the columns: the statement and proof columns are uniform;
+everything that distinguishes the four is to the right of them.}
+\label{fig:status-matrix}
+\end{figure}
+
+\section{Where the unreviewed parts are}
+
+It is worth being precise about this, because ``unreviewed'' covers two different
+things.
+
+The emph{Euler} formalisation is unreviewed in the sense its authors state: the
+kernel has checked the proofs relative to the encoded statements, and no person
+has read them. The repository also records that Lake exited with code 133 on the
+host used for the original checkpoint, and ships a fallback checker for hosts
+where Lake fails. A development that cannot be built on its own original host is
+a development whose reproducibility is an open question.
+
+The emph{Navier--Stokes} formalisation is unreviewed in a stronger sense: it is
+unreviewed emph{and} unbuilt emph{and} conditional on unreleased data. Its
+axiom lists are declared in six comparator files but no \code{#print axioms}
+output is recorded anywhere, and the script that would produce it is not
+mentioned in either README.
+
+The emph{two-thirds} formalisation is the best documented of the four: it carries
+an audit file recording the checks run at each revision and how to reproduce
+them, and a machine-readable statement-by-statement correspondence with the paper.
+
+The emph{Jacobian} counterexample is the only one of the four that has been
+checked by a group other than its authors, in a different proof assistant. That
+is not a criticism of the other three; it is a fact about what has been released.
+
+\begin{deeper}
+There is one more thing the four have in common, and it is the most interesting.
+In three of the four, the formalisation and the paper are not independent
+documents. For Navier--Stokes the formalisation came first and the paper was
+derived from it. For Euler the paper is marked as LLM-assisted and Lean-formalised,
+and the formalisation is in one-to-one correspondence with it. For the two-thirds
+theorem the same constant is reached by different arguments in the two documents,
+which is exactly what one expects when one document is a descendant of the other.
+Only the Jacobian counterexample has the property that a third party, using a
+third system, confirmed the result. Independence is rarer than verification.
+\end{deeper}
