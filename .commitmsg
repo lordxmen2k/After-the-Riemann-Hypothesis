@@ -1,17 +1,15 @@
-feat(book): front matter and chapters 1-5
+feat(book): chapters 6-8, the two-thirds theorem and its formalisation
 
-Front matter in the house order: half-title, title page, copyright page,
-dedication, epigraph, contents, figures, tables. The copyright page carries the
-DOI, the Apache-2.0 licence, the repository, and an explicit statement of what
-the book is and is not.
+Chapter 6 states the theorem with the four counting functions, the previous
+records, the Montgomery-Taylor constant c1* in closed form, and the reason the
+liminf is stated in epsilon-form.
 
-Part I: what was actually said, and how to read a formalisation. Part II: the
-Jacobian conjecture from first principles, the map, and the formalisation.
+Chapter 7 is the method: Montgomery's 1973 deduction, what it assumed, and how a
+rank-trace inequality on a finite compression of Weil's Hermitian form replaces
+the Riemann hypothesis, with Sylvester's law of inertia handling off-line pairs.
 
-Two claims in chapter 4 were verified independently rather than taken from the
-formalisation. Exact multivariate polynomial arithmetic over Q gives det J = -2
-with a single surviving constant term, and all three rational points map to
-(-1/4, 0, 0).
+Chapter 8 reads the formalisation: the trusted challenge surface, the definitions,
+the library map, and the two places where the repository and the paper diverge -
+the A-E labelling mismatch and the two derivations of the same 5/6 constant.
 
-The underscore package was added because the code macro could not carry
-identifiers containing underscores in text mode.
+The build record section is deferred until the compile finishes.

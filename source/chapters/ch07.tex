@@ -1,0 +1,116 @@
+\chapter{The Method}
+
+This chapter is the one the code cannot give you. The Lean development proves that
+the argument works; it does not say why anyone thought it would. The method is a
+replacement of an assumption, and understanding it requires seeing what was assumed
+before.
+
+\section{Montgomery's deduction, and what it assumed}
+
+In 1973 Montgomery proved a result about the proportion of zeros on the critical
+line, conditional on the Riemann hypothesis. The mechanism is Weil's explicit
+formula, which relates a sum over the zeros of $\zeta$ to a sum over the primes.
+The zero side of that identity is a sum over complex $\rho$, and to read it as a
+\emph{positive} sum over real ordinates one needs to know that the zeros are on the
+line --- that is, one needs the Riemann hypothesis.
+
+That is the assumption the new argument removes. The paper's own summary is precise:
+``the Riemann hypothesis, classically needed to read the zero side as a positive sum
+over real ordinates, is replaced by a rank-trace inequality applied to a finite
+compression of Weil's Hermitian form, with Sylvester's law of inertia handling
+off-line pairs.''
+
+Three ideas are compressed into that sentence, and they are the three sections that
+follow.
+
+\section{A finite compression of Weil's Hermitian form}
+
+Weil's explicit formula can be written as a positivity statement about a Hermitian
+form. Rather than working with the infinite-dimensional form, the argument takes a
+\emph{finite compression}: a finite-dimensional restriction, chosen so that the
+positivity survives the restriction.
+
+The point of a finite compression is that it is a finite matrix. Positivity of a
+finite Hermitian matrix can be attacked with linear algebra rather than with
+functional analysis, and linear algebra is where the rank-trace inequality lives.
+
+The relevant library directory is \code{Zeta23/LinAlg/}, and its contents are a
+map of the argument: \code{RankTrace.lean} for the inequality itself,
+\code{Sylvester.lean} and \code{Inertia.lean} for the inertia argument,
+\code{PosIndex.lean} for the positive index, and
+\code{HermitianPosPart.lean} for the positive part of a Hermitian form.
+
+\section{The rank-trace inequality}
+
+The inequality that replaces the Riemann hypothesis is a statement about a positive
+semidefinite matrix $P+Q$: it bounds $2c\,\mathrm{tr}(P+Q) - \lVert P+Q\rVert_F^2$
+from below. The formalisation proves something stronger than the paper needs --- it
+proves the inequality is \emph{tight}:
+
+\begin{codeblock}
+2c\u00b7tr(P+Q) \u2212 \u2016P+Q\u2016_F\u00b2 = \u03a3_j k_c(m_j) + c\u00b2\u00b7b
+\end{codeblock}
+
+for on-line atoms with integer multiplicities $m_j \le c$ on orthonormal vectors
+together with $b$ pair-blocks of eigenvalue $c$. The repository's note is that this
+means ``the inequality cannot be improved using only these quantities''.
+
+That is a remarkable thing to have proved, and it is the kind of result that only
+appears when someone is formalising: the question ``is this step sharp?'' is
+natural to ask when you have to write the step down in full, and it is not a
+question the paper asks.
+
+\begin{takeaway}
+The tightness result is the clearest evidence in this book that formalisation
+changes the mathematics rather than merely checking it. The paper uses the
+rank-trace inequality. The formalisation proves it cannot be improved.
+\end{takeaway}
+
+\section{Sylvester's law of inertia, and the off-line pairs}
+
+The remaining difficulty is that not all zeros are on the line. A zero off the
+critical line comes with its conjugate, and the pair contributes to the form in a
+way that can have either sign. Sylvester's law of inertia --- the fact that the
+signature of a Hermitian form is invariant under congruence --- is what lets the
+argument control those contributions without assuming they vanish.
+
+This is where the directory \code{Zeta23/PairCeiling/} enters: the bounds on what a
+pair of off-line zeros can contribute. The file \code{CeilingLaw256.lean} carries a
+specific numerical ceiling.
+
+\section{The analytic inputs}
+
+The linear algebra is only half the argument. The analytic inputs are taken from
+two sources: Aryan, and Baluyot, Goldston, Suriajaya and Turnage-Butterbaugh. The
+formalisation proves them rather than assuming them --- its README states that it
+contains proofs of ``Weil's explicit formula for $\zeta$ and for primitive
+Dirichlet $L$-functions, the Riemann--von Mangoldt zero-counting formulas,
+Stirling-type estimates for $\Gamma'/\Gamma$ on vertical lines,
+Chebyshev--Mertens prime-sum estimates, and the Montgomery--Vaughan generalized
+Hilbert inequality''.
+
+The directory structure shows where each lives: \code{ExplicitFormula/} for the
+explicit formula, \code{GammaFacts/} for the $\Gamma$-function estimates,
+\code{FromPNTPlus/} for the prime-number-theorem machinery,
+\code{MV/} for Montgomery--Vaughan, \code{Chebyshev.lean} for the prime-sum
+estimates, and \code{Analytic/} for the Stirling and rectangle estimates.
+
+\section{Why the result is unconditional}
+
+The claim of unconditionality rests on the fact that nothing in the chain assumes
+the Riemann hypothesis. The explicit formula is classical and unconditional. The
+finite compression is a construction. The rank-trace inequality is linear algebra.
+Sylvester's law is linear algebra. And the analytic inputs are proved, not assumed.
+
+The formalisation states this in the strongest available form: ``Nothing is assumed:
+the top-level theorems have no hypotheses, the repository declares no axioms, and
+\code{\#print axioms} on each headline theorem reports only Lean's three standard
+axioms''.
+
+\begin{deeper}
+One consequence of the argument's shape is worth drawing out. Because the
+rank-trace inequality is a statement about a finite matrix, the method is
+intrinsically \emph{finite}. It does not need the infinite-dimensional form to be
+positive; it needs a finite compression to be positive. That is a much weaker
+requirement, and it is the reason the assumption can be dropped at all.
+\end{deeper}

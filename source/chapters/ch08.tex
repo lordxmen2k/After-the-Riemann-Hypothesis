@@ -1,0 +1,141 @@
+\chapter{The Two-Thirds Formalisation}
+
+This is the most complete formalisation in the book: 316 Lean files and 102,265
+lines in the proof library, a trusted statement surface of seventeen theorems, no
+\code{sorry} outside the challenge files, and an independent verification record.
+It is also the formalisation whose labels do not match its paper, which makes it
+the hardest of the four to cross-read.
+
+\section{The trusted surface}
+
+The file \code{Challenge.lean} is what a reader audits. It imports only Mathlib and
+states seventeen theorems with their proofs replaced by \code{sorry}. Its own
+docstring explains the design: ``Seventeen theorem statements about the zeros of
+Mathlib's \code{riemannZeta} and of Mathlib's
+\code{DirichletCharacter.LFunction}, each with proof \code{sorry}: the
+$\varepsilon$-forms of the headline assertions of Theorems A--E.''
+
+The definitions the statements depend on are inlined into the challenge file
+character-for-character from \code{ChallengeDeps.lean}, so that the module's only
+import is Mathlib. The stated reason is subtle and worth repeating: the comparator
+identifies constants by name and requires each definition to elaborate identically
+on the two sides, and elaborating the \emph{complete} definition layer is what keeps
+the auxiliary lemmas that later definitions reuse named identically on both sides.
+A minimal inlining would pass a naive check and fail the real one.
+
+\section{Reading the definitions}
+
+The four counting functions are defined from Mathlib alone. The critical ones:
+
+\begin{codeblock}
+def IsNontrivialZero (\u03c1 : \u2102) : Prop := riemannZeta \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1
+
+def zeroMult (\u03c1 : \u2102) : \u2115 := (analyticOrderAt riemannZeta \u03c1).toNat
+
+def zerosIn (T\u2081 T\u2082 : \u211d) : Set \u2102 :=
+  {\u03c1 | IsNontrivialZero \u03c1 \u2227 T\u2081 < \u03c1.im \u2227 \u03c1.im \u2264 T\u2082}
+
+def Ncount (T\u2081 T\u2082 : \u211d) : \u2115 := \u2211\u1da0 \u03c1 \u2208 zerosIn T\u2081 T\u2082, zeroMult \u03c1
+
+def N0star (T\u2081 T\u2082 : \u211d) : \u2115 := (zerosIn T\u2081 T\u2082 \u2229 {\u03c1 | \u03c1.re = 1 / 2}).ncard
+\end{codeblock}
+
+Two design choices deserve comment. The window is $(T_1, T_2]$ on \emph{positive}
+ordinates, not on $|\mathrm{Im}\,\rho|$ --- the docstring says so explicitly. And
+$N$ is defined with Mathlib's finite sum $\sum^{\mathrm{f}}$ over the window; that
+the window contains finitely many zeros is \emph{proved on the solution side}, not
+assumed.
+
+The Montgomery--Taylor constant is defined in closed form:
+
+\begin{codeblock}
+def cMT : \u211d :=
+  Real.sqrt 2 * Real.tan (1 / Real.sqrt 2) / (1 + 1 / Real.sqrt 2 * Real.tan (1 / Real.sqrt 2))
+\end{codeblock}
+
+and its docstring notes that the decimal expansions are \emph{not} part of the
+formal statements. That is the right call: a formal statement should not depend on
+a floating-point rendering of a constant.
+
+\section{The mapping table}
+
+The repository's labels are not the paper's. The correspondence, from the
+repository's own README:
+
+\begin{center}
+\small
+\begin{tabular}{@{}P{0.5in}P{1.9in}P{1.75in}@{}}
+\toprule
+\textbf{Repo} & \textbf{Statement} & \textbf{In the arXiv version} \\
+\midrule
+A & $N_0^{*}/N \ge 2/3$ (dyadic and cumulative) & companion in Appendix A \\
+B & $N_0^{s}/N \ge 2/3$ & Theorem A(i) \\
+C & $N_d/N \ge 5/6$ & Theorem A(ii) \\
+D & Montgomery--Taylor bounds & stated alongside A(i), A(ii) \\
+E & the Dirichlet analogues & Theorem B \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{mythbox}
+The myth is that a formalisation's theorem names correspond to the paper's theorem
+numbers. Here they do not, and the repository says so. Anyone cross-reading the
+Lean names against the arXiv numbering without this table will conclude that a
+theorem is missing, or that an extra one has been proved.
+\end{mythbox}
+
+\section{Two derivations of the same constant}
+
+The five sixths of Theorem C is obtained by two different routes in the two
+artefacts. The repository's note: ``in this repository the constant $5/6$ is
+obtained from the rank--trace inequality of \S3 applied with parameter $c = 3$
+(\code{Zeta23.ZeroSide.ZeroBlockData.mult\_three}); the paper's text derives the same
+$5/6$ from Proposition 4.5(iii) with $c = 2$.''
+
+Both are correct. They are different arguments reaching the same number, and the
+discrepancy is a genuine difference between the paper and the formalisation rather
+than an error in either.
+
+\section{The library}
+
+The proof development is 316 files. Its top-level directories are a map of the
+argument:
+
+\begin{center}
+\small
+\begin{tabular}{@{}P{1.35in}P{3.3in}@{}}
+\toprule
+\textbf{Directory} & \textbf{What it carries} \\
+\midrule
+\code{LinAlg/} & rank-trace inequality, Sylvester, inertia, positive index, Hermitian positive part, von Neumann, Weyl \\
+\code{PairCeiling/} & bounds on off-line pair contributions, including \code{CeilingLaw256} \\
+\code{MV/} & Montgomery--Vaughan: duality, eigenvalues, quadratic forms, spacing \\
+\code{ExplicitFormula/} & Weil's explicit formula and its bridge \\
+\code{GammaFacts/} & $\Gamma'/\Gamma$ estimates, Stirling on vertical lines \\
+\code{FromPNTPlus/} & prime number theorem machinery, Mellin calculus, Mertens, Sobolev \\
+\code{Analytic/} & rectangle logarithmic derivative, Stirling \\
+\code{Assembly/} & the final assembly: certificates, inputs, seams \\
+\code{Defs/} & counting functions, leaf integrals, profiles \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The second topic: the zeros of $\xi'$}
+
+Alongside the seventeen headline statements, the repository carries a second,
+independent topic: six statements about the zeros of $\xi'$, laid out in the same
+challenge/solution pattern in \code{Challenge/XiPrime.lean} and
+\code{Solution/XiPrime.lean}. These are checked with Comparator but are explicitly
+\emph{not} part of the Palomar submission.
+
+\section{Verification record}
+
+The repository carries an \code{AUDIT.md} recording the checks run at each
+revision and how to reproduce them, and a \code{formalization.yaml} in the
+Mathlib Initiative's v0.4 format, whose \code{alignment.statements} field records
+the statement-by-statement correspondence with the paper.
+
+The README states the axiom position plainly: the top-level theorems have no
+hypotheses, the repository declares no axioms, and \code{\#print axioms} on each
+headline theorem reports only \code{propext}, \code{Classical.choice} and
+\code{Quot.sound}.

@@ -1,0 +1,131 @@
+\chapter{The Two-Thirds Theorem}
+
+The second result is joint work of Alp\"oge with Ralph Furman. It is a theorem
+about the zeros of the Riemann zeta function that does not assume the Riemann
+hypothesis, and that nevertheless beats every previous unconditional record by a
+wide margin. It is also the result in this book with the most complete
+formalisation.
+
+\section{What is counted}
+
+Write $\rho$ for a nontrivial zero of $\zeta$: a complex number with
+$\zeta(\rho) = 0$ and $0 < \mathrm{Re}\,\rho < 1$. Four counting functions are
+needed, all defined on a window $(T_1, T_2]$ of ordinates.
+
+\begin{center}
+\small
+\begin{tabular}{@{}P{0.95in}P{3.4in}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$N(T_1,T_2)$ & nontrivial zeros with $T_1 < \mathrm{Im}\,\rho \le T_2$, counted \emph{with multiplicity} \\
+$N_0^{*}(T_1,T_2)$ & those zeros that are \emph{distinct} and lie on the critical line $\mathrm{Re}\,\rho = \tfrac12$ \\
+$N_0^{s}(T_1,T_2)$ & those zeros that are \emph{simple} and on the critical line \\
+$N_d(T_1,T_2)$ & all \emph{distinct} zeros in the window \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The distinction between $N_0^{*}$ and $N_0^{s}$ matters, and it is easy to lose.
+$N_0^{*}$ counts distinct zeros on the line, whatever their multiplicity; $N_0^{s}$
+counts only those of multiplicity exactly one. Since a simple zero is in particular
+distinct, $N_0^{s} \le N_0^{*}$ always, and the interesting question is whether a
+lower bound for $N_0^{s}$ can be pushed as high as one for $N_0^{*}$.
+
+The multiplicity is taken from the order of vanishing of $\zeta$ at $\rho$, via
+Mathlib's \code{analyticOrderAt}. The formalisation is careful about a subtlety
+here: \code{analyticOrderAt} is valued in $\mathbb{N}_\infty$, and its
+\code{toNat} sends $\top$ to $0$, so the condition $1 \le$ \code{zeroMult} encodes
+both ``$\zeta$ is not locally identically zero at $\rho$'' and ``$\rho$ is a
+zero''.
+
+\section{The theorem, and the previous records}
+
+The headline statements are lower bounds for the proportions of zeros of the three
+kinds, in the limit.
+
+\begin{center}
+\small
+\begin{tabular}{@{}P{0.55in}P{1.5in}P{1.15in}P{1.15in}@{}}
+\toprule
+\textbf{Statement} & \textbf{Quantity} & \textbf{Bound} & \textbf{Previous record} \\
+\midrule
+Theorem A & $N_0^{*}/N$ & $2/3$ & $5/12$ \\
+Theorem B & $N_0^{s}/N$ & $2/3$ & --- \\
+Theorem C & $N_d/N$ & $5/6$ & $0.6603$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both a dyadic form, on windows $(T,2T]$, and a cumulative form, on $(0,T]$, are
+proved. The theorem says that at least two thirds of the nontrivial zeros are simple
+and on the critical line, and that at least five sixths are distinct.
+
+The gap to the previous records is large. Two thirds against five twelfths for
+on-line zeros is not an incremental improvement; and five sixths against $0.6603$
+for distinctness is larger still.
+
+\section{The Montgomery--Taylor window}
+
+A second set of bounds uses an optimised window rather than the natural one. The
+constant is
+
+\[
+  c_1^{*} \;=\; \frac{\sqrt{2}\,\tan\vartheta}{1 + \vartheta\tan\vartheta}
+  \qquad\text{at}\qquad \vartheta = \frac{1}{\sqrt{2}},
+\]
+
+which is the paper's closed form for the optimal-window constant at $\lambda = 1$.
+Numerically $c_1^{*} = 0.7532960\ldots$, and its reciprocal,
+$1/c_1^{*} = \tfrac12 + 2^{-1/2}\cot(2^{-1/2})$, is the Montgomery--Taylor constant.
+
+With this window the bounds become
+
+\[
+  \frac{N_0^{*}}{N} \;\ge\; 2 - \frac{1}{c_1^{*}} \;=\; 0.67250\ldots,
+  \qquad
+  \frac{N_d}{N} \;\ge\; \frac{3 - 1/c_1^{*}}{2} \;=\; 0.83625\ldots,
+\]
+
+and the same $2 - 1/c_1^{*}$ bound holds for $N_0^{s}$.
+
+\begin{takeaway}
+The Montgomery--Taylor window buys a little over half a percent on the on-line
+bounds and about one and three quarter percent on distinctness. It is the
+difference between $0.6667$ and $0.6725$, and between $0.8333$ and $0.8363$. The
+qualitative content --- two thirds, five sixths --- is the same.
+\end{takeaway}
+
+\section{Why the limit is stated as an $\varepsilon$-form}
+
+The paper's statements are of the form
+$\liminf_{T\to\infty} X(T)/N(T) \ge c$. The formalisation states that as
+
+\begin{codeblock}
+\u2200 \u03b5 > 0, \u2203 T\u2080, \u2200 T \u2265 T\u2080, (c - \u03b5) \u00b7 N(T) \u2264 X(T)
+\end{codeblock}
+
+This is the standard way to formalise a $\liminf$ lower bound, and it is worth
+seeing why. A $\liminf$ statement is an assertion about eventual behaviour, and the
+$\varepsilon$-form makes the quantifier structure explicit: for every tolerance
+there is a threshold beyond which the inequality holds. Writing it this way avoids
+having to define a limit inferior as a supremum of infima, which would require the
+formalisation to carry a general theory of filters that the theorem does not need.
+
+\section{Extension to Dirichlet $L$-functions}
+
+Theorem E extends the analogues of A, B, C and D to the zeros of $L(s,\chi)$ for
+every primitive Dirichlet character $\chi$ modulo $q > 1$, using Mathlib's
+\code{DirichletCharacter.LFunction}. This is a genuine extension, not a
+specialisation: the counting functions for $L(s,\chi)$ are defined separately,
+with their own multiplicity function.
+
+\begin{deeper}
+The distinction between the paper's labelling and the repository's labelling is
+worth stating here, because it will recur. The repository calls the on-line bound
+$N_0^{*}/N \ge 2/3$ Theorem A and the simple bound $N_0^{s}/N \ge 2/3$ Theorem B.
+In the arXiv version, B and C are the paper's Theorem A(i) and A(ii), D is the
+Montgomery--Taylor improvement stated alongside them, E is the paper's Theorem B,
+and the repository's A is a companion recorded in the paper's Appendix A. Chapter 8
+gives the full mapping table.
+\end{deeper}
