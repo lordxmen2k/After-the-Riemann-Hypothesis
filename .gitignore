@@ -11,6 +11,7 @@ lean/
 source/generated.tex
 source/.wordcount
 build/__pycache__/
+build/inspect/
 *.pyc
 elan-init.sh
 _smoke*

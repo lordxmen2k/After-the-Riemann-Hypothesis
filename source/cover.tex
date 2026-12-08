@@ -1,0 +1,81 @@
+% Cover for "After the Riemann Hypothesis".
+% A separate document: the main build does not regenerate it.
+% The artwork is figures/cover.png, drawn by figures/make_cover.py at 300 dpi with
+% the scrim already baked in. Two xelatex passes, run from the repository root so
+% that fonts/ and figures/ resolve.
+
+\documentclass[11pt]{article}
+
+\usepackage[paperwidth=6in,paperheight=9in,left=0.62in,right=0.62in,top=0in,bottom=0in]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{eso-pic}
+\usepackage[hidelinks]{hyperref}
+
+%% ----------------------------------------------------------------- palette
+%% Mirrors the named tokens in source/preamble.tex.
+\definecolor{pagebg}{HTML}{10151C}
+\definecolor{accent}{HTML}{6FB3D2}
+\definecolor{bodytext}{HTML}{DDE3EA}
+\definecolor{dimtext}{HTML}{8A97A8}
+\definecolor{amber}{HTML}{D9A441}
+
+\color{bodytext}
+\pagecolor{pagebg}
+
+%% ------------------------------------------------------------------- fonts
+\setmainfont{Outfit}[
+  Path = fonts/,
+  UprightFont = Outfit-Regular.ttf,
+  BoldFont = Outfit-Bold.ttf,
+  ItalicFont = Outfit-Light.ttf,
+  BoldItalicFont = Outfit-Medium.ttf
+]
+
+%% ------------------------------------------------------------------ bleed
+\newcommand{\fullbleed}[1]{%
+  \AddToShipoutPictureBG*{%
+    \AtPageLowerLeft{%
+      \includegraphics[width=\paperwidth,height=\paperheight]{#1}}}}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\hypersetup{
+  pdftitle={After the Riemann Hypothesis},
+  pdfauthor={Gerald Enrique Nelson Mc Kenzie},
+  pdfcreator={Tico Internet LLC}
+}
+
+\begin{document}
+
+\fullbleed{figures/cover.png}
+
+% The artwork leaves the top band clear for the title block and the bottom band
+% clear for the author line; both are darkened by the scrim baked into the PNG.
+\vspace*{0.86in}
+
+\begin{center}
+{\bfseries\fontsize{30}{33}\selectfont\color{accent}After the\\[0.12em]
+Riemann Hypothesis}\par
+\vspace{1.05em}
+{\fontsize{11.5}{15}\selectfont\color{bodytext}The Jacobian Conjecture, Two Thirds
+of the Zeta Zeros, Navier--Stokes, and the Euler Singularity}\par
+\vspace{0.75em}
+{\fontsize{10}{13}\selectfont\color{dimtext}Levent Alpöge's Other Problems,
+Read from the Lean}\par
+\end{center}
+
+\vfill
+
+\begin{center}
+{\fontsize{12}{15}\selectfont\color{bodytext}Gerald Enrique Nelson Mc Kenzie}\par
+\vspace{0.5em}
+{\fontsize{8.5}{11}\selectfont\color{dimtext}Tico Internet LLC\quad\textbullet\quad
+2026 First Edition}\par
+\end{center}
+
+\vspace*{0.72in}
+
+\end{document}
