@@ -10,3 +10,4 @@ source/generated.tex
 source/.wordcount
 build/__pycache__/
 *.pyc
+elan-init.sh
