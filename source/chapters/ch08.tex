@@ -28,16 +28,16 @@ A minimal inlining would pass a naive check and fail the real one.
 The four counting functions are defined from Mathlib alone. The critical ones:
 
 \begin{codeblock}
-def IsNontrivialZero (\u03c1 : \u2102) : Prop := riemannZeta \u03c1 = 0 \u2227 0 < \u03c1.re \u2227 \u03c1.re < 1
+def IsNontrivialZero (ρ : ℂ) : Prop := riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1
 
-def zeroMult (\u03c1 : \u2102) : \u2115 := (analyticOrderAt riemannZeta \u03c1).toNat
+def zeroMult (ρ : ℂ) : ℕ := (analyticOrderAt riemannZeta ρ).toNat
 
-def zerosIn (T\u2081 T\u2082 : \u211d) : Set \u2102 :=
-  {\u03c1 | IsNontrivialZero \u03c1 \u2227 T\u2081 < \u03c1.im \u2227 \u03c1.im \u2264 T\u2082}
+def zerosIn (T₁ T₂ : ℝ) : Set ℂ :=
+  {ρ | IsNontrivialZero ρ ∧ T₁ < ρ.im ∧ ρ.im ≤ T₂}
 
-def Ncount (T\u2081 T\u2082 : \u211d) : \u2115 := \u2211\u1da0 \u03c1 \u2208 zerosIn T\u2081 T\u2082, zeroMult \u03c1
+def Ncount (T₁ T₂ : ℝ) : ℕ := ∑ᶠ ρ ∈ zerosIn T₁ T₂, zeroMult ρ
 
-def N0star (T\u2081 T\u2082 : \u211d) : \u2115 := (zerosIn T\u2081 T\u2082 \u2229 {\u03c1 | \u03c1.re = 1 / 2}).ncard
+def N0star (T₁ T₂ : ℝ) : ℕ := (zerosIn T₁ T₂ ∩ {ρ | ρ.re = 1 / 2}).ncard
 \end{codeblock}
 
 Two design choices deserve comment. The window is $(T_1, T_2]$ on \emph{positive}
@@ -49,7 +49,7 @@ assumed.
 The Montgomery--Taylor constant is defined in closed form:
 
 \begin{codeblock}
-def cMT : \u211d :=
+def cMT : ℝ :=
   Real.sqrt 2 * Real.tan (1 / Real.sqrt 2) / (1 + 1 / Real.sqrt 2 * Real.tan (1 / Real.sqrt 2))
 \end{codeblock}
 

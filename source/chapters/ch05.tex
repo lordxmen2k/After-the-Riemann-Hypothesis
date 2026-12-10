@@ -28,7 +28,7 @@ constant $-2$, and the map is not injective.
 
 \begin{codeblock}
 theorem jacobian_det : jacobian.det = -2
-theorem not_injective : \u00ac Function.Injective (F K)
+theorem not_injective : ¬ Function.Injective (F K)
 \end{codeblock}
 
 The development then goes considerably further. It proves that the image omits an
@@ -43,7 +43,7 @@ Write a target point as $(a,b,c)$. Every point in the fibre over it satisfies a
 cubic in a root coordinate. The development defines
 
 \begin{codeblock}
-def fiberCubic (a b c : K) : Cubic K := \u27e8c, -2, b, -2 * a\u27e9
+def fiberCubic (a b c : K) : Cubic K := ⟨c, -2, b, -2 * a⟩
 \end{codeblock}
 
 that is, the cubic $cT^3 - 2T^2 + bT - 2a$. Its discriminant is exactly $-4W$,
