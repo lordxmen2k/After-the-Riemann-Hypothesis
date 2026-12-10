@@ -11,7 +11,7 @@ of the negative answer in the literature.
 The three-dimensional incompressible Navier--Stokes equations with viscosity
 $\nu > 0$ are
 \[
-  \partial_t u + (u \cdot \nabla)u \;=; \nu \Delta u - \nabla p,
+  \partial_t u + (u \cdot \nabla)u \\;=\; \nu \Delta u - \nabla p,
   \qquad \operatorname{div} u = 0,
   \qquad u(0, \cdot) = u_0,
 \]
@@ -92,7 +92,7 @@ def BreakdownOnTorus : Prop :=
 
 The mechanism is a self-similar profile. Introduce the similarity variables
 \[
-  s ;=; \log \frac{T}{T-t}, \qquad y ;=; \frac{x}{\sqrt{T-t}},
+  s \;=\; \log \frac{T}{T-t}, \qquad y \;=\; \frac{x}{\sqrt{T-t}},
 \]
 and write the solution in the form
 $u(t,x) = (T-t)^{-1/2} U(s,y)$. In these variables the equations become an
@@ -109,7 +109,7 @@ a pair $(W,q)$ of smooth functions, $W : \mathbb{R} \times \mathbb{R}^3 \to
   + (W \cdot \nabla) W + \nabla q = 0, \qquad \operatorname{div} W = 0,
 \]
 \[
-  W(s+S, y) ;=; R\, W(s, R^{-1} y),
+  W(s+S, y) \;=\; R\, W(s, R^{-1} y),
 \]
 and, for a constant $C_W$ and all $(s,y)$,
 \[
@@ -119,7 +119,7 @@ and, for a constant $C_W$ and all $(s,y)$,
 
 Given such a profile, the Eulerian field
 \[
-  u^*_T(t,x) ;=; (T-t)^{-1/2}\, W\left(\log \frac{T}{T-t},\; \frac{x}{\sqrt{T-t}}\right)
+  u^*_T(t,x) \;=\; (T-t)^{-1/2}\, W\left(\log \frac{T}{T-t},\; \frac{x}{\sqrt{T-t}}\right)
 \]
 solves the Navier--Stokes equations for $t < T$ and blows up at $T$. The rate is
 forced by the scaling, and the paper computes it directly:

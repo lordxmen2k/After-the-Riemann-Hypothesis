@@ -37,7 +37,7 @@ The discipline is the challenge/solution pattern of Chapter 2, and it is applied
 seriously. There are 24 occurrences of \code{sorry}, all of them in the statement
 layer, in ten files, and none in \code{Breakdown/} or \code{Solution.lean}.
 There is not a single \code{axiom} declaration anywhere in the repository: the
-only occurrences of the word are the 27 \code{#print axioms} commands in
+only occurrences of the word are the 27 \code{\#print axioms} commands in
 \code{lean/scripts/PrintAxioms.lean}. Six \code{comparator*.json} files pair
 statement modules with \code{Solution.lean}, and every one of them permits exactly
 the three standard axioms \code{propext}, \code{Quot.sound} and
@@ -191,8 +191,7 @@ symmetry relation (7.39). The formal statement yields
 
 The step the paper takes and the formalisation does not is Proposition 7.11: the
 passage from a weak solution of the profile equation to a smooth profile, by the
-regularity theory of Koch, Nadirashvili, Seregin and {S}ver
-k for
+regularity theory of Koch, Nadirashvili, Seregin and Šverák for
 smoothness and the theorem of Chae and Wolf for the decay. In the formalisation
 that step ``is not part of any statement file''.
 
@@ -226,7 +225,7 @@ and the GitHub API reports a null licence. An open issue asks for one.
 
 \textbf{No CI, and no axiom output.} There is no \code{.github/} directory and no
 workflow file anywhere in the tree. \code{lean/scripts/PrintAxioms.lean} contains
-27 \code{#print axioms} commands, but neither README mentions the script, no
+27 \code{\#print axioms} commands, but neither README mentions the script, no
 build instruction anywhere says how to run it, and no output is recorded. The
 axiom lists are therefore emph{declared} --- every comparator permits only the
 three standard axioms, and no \code{axiom} declaration exists in the tree --- but

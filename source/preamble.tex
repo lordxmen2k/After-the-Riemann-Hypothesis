@@ -1,6 +1,6 @@
 % Preamble for "After the Riemann Hypothesis".
 % XeLaTeX + fontspec + unicode-math. Trim 6 x 9 in. Dark ground.
-% The DOI lives in exactly one field: ookDOI. Everything else reads it from here.
+% The DOI lives in exactly one field: \bookDOI. Everything else reads it from here.
 
 \documentclass[11pt,oneside]{book}
 
@@ -9,6 +9,7 @@
   paperwidth=6in, paperheight=9in,
   inner=0.80in, outer=0.60in, top=0.85in, bottom=0.85in
 }
+\setlength{\headheight}{20.25pt}
 
 \usepackage{fontspec}
 \usepackage{unicode-math}
@@ -96,10 +97,21 @@
 ]
 \setmathfont{XCharter-Math.otf}[Path = fonts/]
 
+%% The code blocks quote Lean source, which uses the Mathematical Alphanumeric
+%% Symbols block.  The monospace face carries no glyphs there, so a character in
+%% that block is set in the math face for as long as it lasts.
+
+\newfontfamily{\codefallback}{XCharter-Math.otf}[Path = fonts/]
+\XeTeXcharclass"1D4DE=255
+\XeTeXinterchartoks 0 255 {\codefallback}
+\XeTeXinterchartoks 255 0 {\ttfamily}
+\XeTeXinterchartokenstate=1
+
 %% -------------------------------------------------------------- type scale
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55\baselineskip}
+\setlength{\emergencystretch}{2em}
 \linespread{1.14}
 
 \titleformat{\chapter}[display]

@@ -19,9 +19,12 @@ $u_0 \in C_c^\infty(\mathbb{R}^3;\mathbb{R}^3)$ and a smooth solution $u$ of (1.
 on $[0,1) \times \mathbb{R}^3$ with datum $u_0$ and finite energy which blows up at
 time 1: there exist $\kappa \in (0, \tfrac14)$ and constants $0 < c \le C$ such that
 \[
-  c(1-t)^{-1/4} \;\le; \lVert \nabla u(t) \rVert_{L^2} \;\le; C(1-t)^{-1/4},
-  \qquad
-  \lVert \nabla(u(t) - u^*_1(t)) \rVert_{L^2} \;\le; C(1-t)^{\kappa - 1/4},
+  c(1-t)^{-1/4} \;\le\; \lVert \nabla u(t) \rVert_{L^2}
+  \;\le\; C(1-t)^{-1/4},
+\]
+\[
+  \lVert \nabla(u(t) - u^*_1(t)) \rVert_{L^2}
+  \;\le\; C(1-t)^{\kappa - 1/4},
   \qquad (0 \le t < 1).
 \]
 Moreover, there exist $T \in (0,1]$, a divergence-free datum in
@@ -29,11 +32,12 @@ $C^\infty(\mathbb{T}^3;\mathbb{R}^3)$ and a smooth solution $u_{\mathrm{per}}$ o
 (1.1) on $[0,T) \times \mathbb{T}^3$ with this datum which blows up at time $T$ at
 the same rate:
 \[
-  c(T-t)^{-1/4} \;\le; \lVert u_{\mathrm{per}}(t) \rVert_{H^1(\mathbb{T}^3)}
-  \;\le; C(T-t)^{-1/4},
-  \qquad
+  c(T-t)^{-1/4} \;\le\; \lVert u_{\mathrm{per}}(t) \rVert_{H^1(\mathbb{T}^3)}
+  \;\le\; C(T-t)^{-1/4},
+\]
+\[
   \lVert u_{\mathrm{per}}(t) - u^*_T(t) \rVert_{H^1(B_{1/16})}
-  \;\le; C(T-t)^{\kappa-1/4},
+  \;\le\; C(T-t)^{\kappa-1/4},
   \qquad (0 \le t < T).
 \]
 \end{quote}
@@ -138,8 +142,7 @@ The formal statement stops at a weak profile: it records neither that the soluti
 is close to the candidate nor that it is smooth. The paper proves the smoothness
 in Proposition 7.11, by standard regularity theory for the Navier--Stokes
 equations: the solution satisfies the integral formulation of the equations, it is
-smooth by the regularity theory of Koch, Nadirashvili, Seregin and {S}ver
-k,
+smooth by the regularity theory of Koch, Nadirashvili, Seregin and Šverák,
 and it has the decay of a profile by the theorem of Chae and Wolf. In the
 formalization this step is not part of any statement file.
 \end{quote}
@@ -171,7 +174,7 @@ is Proposition B.14 (page 69): data of the prescribed form that satisfy the
 appendix's conditions emph{are} a certificate in the sense of Section 7. The
 formal counterpart is a structure with exactly fifteen named fields,
 \code{CellSystemCondition}, and the theorem
-\code{breakdownOnSpace\_of\cell\_system\_condition} says that data satisfying
+\code{breakdownOnSpace\_of\_cell\_system\_condition} says that data satisfying
 those fifteen conditions give blow-up on $\mathbb{R}^3$; a companion theorem
 gives it on $\mathbb{T}^3$, and a third gives both at once.
 

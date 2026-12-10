@@ -55,13 +55,19 @@ Requires XeLaTeX with `fontspec` and `unicode-math`, plus the fonts in
 `fonts/`.
 
 ```bash
-xelatex -interaction=nonstopmode source/main.tex
-makeindex main
-xelatex -interaction=nonstopmode source/main.tex
-xelatex -interaction=nonstopmode source/main.tex
+xelatex -interaction=nonstopmode -output-directory=output source/main.tex
+makeindex output/main
+xelatex -interaction=nonstopmode -output-directory=output source/main.tex
+xelatex -interaction=nonstopmode -output-directory=output source/main.tex
 ```
 
-Figures are regenerated with `python3 figures/make_figures.py`.
+The cover is a separate document and is not rebuilt by the command above:
+`xelatex -interaction=nonstopmode -output-directory=output source/cover.tex`,
+twice.
+
+Figures are regenerated with `python3 figures/make_figures.py`, which also
+rewrites `figures/MANIFEST.md`. Every figure is drawn from computed data; the
+script verifies in exact rational arithmetic the identities it plots.
 
 ## Building the Lean
 
