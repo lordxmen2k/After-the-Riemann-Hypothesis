@@ -1,0 +1,245 @@
+\chapter{The Spine}
+
+The Euler formalisation does something the other three do not. It does not merely
+prove the main theorem; it enforces a one-to-one correspondence between the
+numbered results of the paper and the declarations of the Lean development, and it
+ships a checker that fails if the correspondence is broken. This chapter describes
+that mechanism, because it is the most ambitious piece of formalisation
+infrastructure in the book, and because it is also the place where the trust
+question is sharpest.
+
+\begin{deeper}
+A word on method, as in Chapter 11. This development was not compiled for this
+book either. It has 738 Lean files and 183,290 lines, and its toolchain is
+\code{leanprover/lean4:v4.34.0-rc2} with Mathlib pinned at
+\code{85e3a25e006c35636f0e53b0e9296caca2685bc0}. What follows rests on close
+reading of the committed source and on the repository's own records. The source
+contains no \code{sorry} and no \code{axiom} declaration.
+\end{deeper}
+
+\section{One-to-one correspondence, and what that means}
+
+\begin{definition}
+For a numbered result $R$ of the paper, the formalisation provides three
+declarations: a statement \code{Paper.Statement.R}, a conditional proof
+\code{Paper.Proof.R\_of}, and a spine node \code{Paper.R}. The \emph{spine} is
+the collection of these nodes, together with the ledger recording what each
+paper proof cites.
+\end{definition}
+
+The rule the formalisation enforces is stronger than ``the theorem is proved''.
+It is: the Lean proof of each result takes exactly the results its TeX proof cites
+as hypotheses, and its dependency closure reaches no other result's proof. A
+result is never obtained by calling the library declaration that carries the
+content of another numbered result.
+
+That second half is the interesting half. A proof that quietly used a library
+lemma containing the content of Proposition 8.2 while claiming to prove Theorem
+1.1 from Propositions 8.1, 8.2, 8.3 and 8.4 would be a correct proof of Theorem
+1.1 and a false claim about the structure of the argument. The spine forbids it.
+
+\begin{takeaway}
+The spine is a claim about \emph{structure}, not about truth. A kernel check tells
+you the theorem follows. The spine tells you it follows the way the paper says it
+does, through the intermediate results the paper names, with no shortcut through
+a library declaration that already contains the answer.
+\end{takeaway}
+
+\section{The ledger, and the rule the checker enforces}
+
+The ledger is the file \code{spine.json}. Its top level records the manuscript it
+tracks --- ``arXiv version, manuscript commit \code{cb23bf14}'' --- and a list of
+42 rows, one per node. Each row carries the paper's result number, the kind of
+result, its TeX label, the TeX location, the Lean statement and proof declarations,
+the results the TeX proof cites, the displays it cites, the results whose notation
+only is used, the results whose objects form its setting, and the library
+declarations that carry its proof.
+
+The checker is \code{VerifySpine.lean}, 272 lines. It checks, for each node: that
+the node's type matches its statement; that its axioms are only \code{propext},
+\code{Classical.choice} and \code{Quot.sound}; that its emph{frontier} matches
+the ledger --- the frontier must equal the TeX citations, with no bypass, except
+for the library-proved Remark 1.2; that the setting predicates hold; and that the
+statement is pure.
+
+\begin{mythbox}
+The myth is that a correspondence checker verifies that the Lean proof uses every
+hypothesis it declares. It does not. The repository says so: ``Whether a
+hypothesis is genuinely used is left to the unused-variable linter and review.''
+The checker verifies the \emph{frontier}: that the proof reaches exactly the cited
+results and no others. A declared hypothesis that is never used is a different
+question, and it is not answered by the checker.
+\end{mythbox}
+
+\section{Reading a spine node}
+
+The row for the main theorem is a good example, because it is the one that
+connects the paper to the headline declaration:
+
+\begin{codeblock}
+{
+ "number": "1.1",
+ "kind": "theorem",
+ "label": "cc:target:unforced",
+ "tex": "sections/01_problem.tex:60",
+ "decl": "TorusEuler.Paper.theorem_1_1",
+ "statement": "TorusEuler.Paper.Statement.theorem_1_1",
+ "cites": ["8.1", "8.2", "8.3", "8.4"],
+ "text_cites": ["section8_setting"],
+ "package": "S678",
+ "spine": "full"
+}
+\end{codeblock}
+
+Three things are visible here. The TeX label \code{cc:target:unforced} matches the
+$\backslash$label in the manuscript's source, so the row is anchored to the paper
+by a stable identifier rather than by a page number. The citations are
+8.1, 8.2, 8.3 and 8.4 --- exactly the paper's sentence that ``Propositions 8.1, 8.2
+and 8.4 and Corollary 8.3 prove Theorem 1.1''. And the row is marked
+\code{full}, meaning it is subject to the one-to-one checks.
+
+\section{What was actually stated}
+
+The statement the spine attaches to Theorem 1.1 is worth reading, because it is
+not identical to the printed theorem.
+
+\begin{codeblock}
+def Statement.theorem_1_1 : Prop :=
+  ∃ (u₀ : Vec3 → Vec3) (T : ℝ) (u : Velocity) (p : Pressure),
+    EulerSingularityWitness u₀ T u p ∧
+      ∀ (T' : ℝ) (v : Velocity) (q : Pressure),
+        IsMaximalEulerSolution T' v q → v 0 = u₀ → T' = T ∧ EqOn v u (Ico 0 T)
+\end{codeblock}
+
+The witness is the paper's four assertions, encoded as one predicate: the datum
+is smooth, periodic, odd and divergence-free; the solution is maximal, matches the
+datum and stays odd; the two time integrals are infinite; the velocity is bounded;
+the vorticity at the origin tends to infinity; and both the solution and its time
+derivative have limits off the origin.
+
+The second conjunct is a \emph{uniqueness clause}: any maximal Euler solution with
+the same datum has the same terminal time and agrees on $[0,T)$. The printed
+Theorem 1.1 does not state this. The paper invokes uniqueness as classical theory
+in the introduction; the formalisation folds it into the statement. The headline
+declaration then removes it again:
+
+\begin{codeblock}
+theorem theorem11 : Theorem11 := by
+  obtain ⟨u₀, T, u, p, hw, _⟩ := Paper.theorem_1_1
+  exact ⟨u₀, T, u, p, hw⟩
+\end{codeblock}
+
+with the comment that \code{TorusEuler.theorem11} is the projection of the spine
+theorem onto the existence part, and that the uniqueness clause of the latest
+statement is dropped. So the spine theorem is stronger than the paper's printed
+theorem, and the headline theorem is exactly the paper's.
+
+\begin{deeper}
+The encoding choices are documented in the file itself, and they are the kind of
+thing a reader has to check by eye. The torus is the $\mathbb{Z}^3$-periodic lift
+to $\mathbb{R}^3$; a classical solution is smooth on $[0,T) \times \mathbb{R}^3$,
+periodic, with mean-zero pressure; maximality means no smooth continuation past
+$T$; the $L^\infty$ norm is the essential supremum over the unit cell; the
+pointwise norm of $\nabla u(t)$ is the operator norm of the Fréchet
+derivative, and the file notes that all matrix norms are equivalent so the
+divergence does not depend on that choice; and convergence in $C^m(K)$ off the
+origin is a predicate on compact sets avoiding the lattice. Each of these is a
+place where a hand-written definition could in principle diverge from the
+standard one, and none of them is checked by the kernel.
+\end{deeper}
+
+\section{The three exceptions}
+
+The correspondence has exactly three exceptions, and the repository lists them.
+
+\textbf{Remark 1.2 is proved from the library.} It is derived from
+\code{auxiliaryTerminalSmoothness} rather than from spine nodes, and it is the
+only node exempt from the one-to-one checks.
+
+\textbf{The auxiliary note is outside the spine.} Its Theorem 1.1 and Lemmas 1.2
+and 1.3 are formalised by the library theorems
+\code{auxiliaryTerminalSmoothness}, \code{auxiliaryLemma12} and
+\code{auxiliaryLemma13}. The repository is careful about what these do and do not
+say: they state the estimates for one construction, obtained with the dyadic
+cutoff symbol and a large exponent, and not for every construction with the
+conclusions of Theorem 7.1. That is a narrower claim than a reader might assume
+from the name.
+
+\textbf{Corollary 8.3 cites a result that is not formalised.} The TeX proof cites
+the periodic Beale--Kato--Majda criterion, which is not in the development. The
+Lean proof obtains the divergence of the curl integral instead from the curl lower
+bound displayed inside the proof of Proposition 8.2, which Proposition 8.2 exports.
+That is a legitimate route to the same conclusion, and it is a different route
+from the paper's.
+
+Where the ledger departs from the mechanically extracted citations --- implicit
+citations, displays used by later proofs, generic facts treated as library results
+--- the decision is recorded individually. There are 29 of them, in
+\code{ledger-decisions.md}, each with its evidence. Six of the numbers are
+retired: decisions D12, D14--D16 and D24--D26 concerned rows of the auxiliary note
+and one display, which left the ledger when D28 moved the auxiliary note out of the
+spine.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-spine.png}
+\caption{The spine as a bipartite correspondence. Each numbered result of the
+paper is matched to a Lean statement, a conditional proof and a spine node; the
+checker requires each node's frontier to equal the paper's citations, with no
+bypass. The exceptions are marked.}
+\label{fig:spine}
+\end{figure}
+
+\section{Neither formalisation is human-reviewed}
+
+The repository states its own position in one sentence, in the first paragraph of
+its formalisation README:
+
+\begin{quote}
+\small
+Both are checked by the Lean kernel relative to the statements encoded; neither is
+human-reviewed.
+\end{quote}
+
+This is the most important sentence in the development, and it is worth being
+precise about what it does and does not concede. It concedes that no person has
+read the proofs. It does not concede that the proofs are wrong: the kernel has
+checked them relative to the statements encoded, and the checker has verified the
+correspondence. What it concedes is that the two things a kernel cannot do ---
+confirm that the definitions are the intended ones, and confirm that the strategy
+is the one a reader would recognise --- have not been done by anyone.
+
+\section{The host that could not run Lake}
+
+The build instructions contain a remarkable admission:
+
+\begin{quote}
+\small
+Lake exited with code 133 on the host used for the original checkpoint. The pinned
+native arm64 toolchain runs Lake on the recovered checkout. For hosts where Lake
+fails, build or obtain the locked package checkouts in \code{.lake/packages}. Then
+\code{python3 check.py} checks their Git revisions, follows the imports from
+\code{TorusEuler.lean}, compiles them in a fresh temporary directory with Lean
+directly, and runs \code{Verify.lean}.
+\end{quote}
+
+Exit code 133 is a SIGTRAP, not a normal failure: the process was killed by a
+trap. The original checkpoint host could not build the project with Lake at all.
+The repository's answer is a 54-line Python fallback that bypasses Lake entirely,
+checks the Git revisions of the dependency checkouts, follows the import graph,
+compiles in a temporary directory with Lean directly, and runs the verifier.
+
+The verifier is \code{Verify.lean}, 133 lines, and it checks the types of both
+unconditional theorems and the transitive axiom dependencies of every imported
+\code{TorusEuler} declaration --- 14,199 declarations at this version. The spine
+checker reports 42 nodes with standard axioms.
+
+\begin{takeaway}
+The Euler formalisation has the most rigorous statement-to-paper discipline of the
+four, and the weakest assurance that the result has been read. It enforces a
+one-to-one correspondence with the paper's proof structure, checks 14,199
+declarations, and has no \code{sorry}. It also says plainly that nobody has
+reviewed it, that Lake could not run on the machine where it was originally
+checkpointed, and that one of its three exceptions routes around a criterion the
+paper cites and the development does not formalise.
+\end{takeaway}

@@ -1,0 +1,181 @@
+\chapter{The Theorem}
+
+The fourth result is a finite-time singularity for the three-dimensional
+incompressible Euler equations. It is the most classical equation in fluid
+mechanics and the least classical claim in this book: the Euler equations have
+been suspected of allowing singularity formation for decades, and the known
+results require either low-regularity data, a domain with boundary, or a forcing
+term.
+
+\section{The equations, and the setting}
+
+The three-dimensional incompressible Euler equations are the inviscid limit of
+Navier--Stokes:
+\[
+  \partial_t u + (u \cdot \nabla) u = -\nabla p, \qquad
+  \operatorname{div} u = 0, \qquad u(0, \cdot) = u_0.
+\]
+There is no viscosity term. This is the whole difference from Chapter 9, and it
+is why the result, however it turns out, does not settle the Clay problem: the
+Clay problem is about the viscous equations, and a singularity for the inviscid
+ones says nothing about whether viscosity regularises it.
+
+\begin{definition}
+A \emph{classical solution} on $[0,T)$ is a pair $(u,p)$, smooth on
+$[0,T) \times \mathbb{T}^3$ and periodic, with $u$ divergence-free, satisfying
+the equations above, and with pressure of mean zero. It is \emph{maximal} if
+there is no smooth continuation past $T$. A field is \emph{odd} if
+$u(-x) = -u(x)$.
+\end{definition}
+
+The setting is the periodic torus $\mathbb{T}^3$. Working on the torus removes
+the far-field issues that dominate the Navier--Stokes construction, and it is why
+this result can be stated as cleanly as it is.
+
+\section{The theorem}
+
+The paper's main result, from Section 1, in full:
+
+\begin{quote}
+\small
+\textbf{Theorem 1.1.} There is an odd divergence-free
+$u_0 \in C^\infty(\mathbb{T}^3; \mathbb{R}^3)$ whose maximal classical solution $u$
+is smooth and odd on $\mathbb{T}^3 \times [0,T_*)$ for a finite $T_* > 0$, and
+satisfies
+\[
+  \int_0^{T_*} \lVert \nabla u(t) \rVert_{L^\infty}\,dt = \infty,
+  \qquad
+  \int_0^{T_*} \lVert \operatorname{curl} u(t) \rVert_{L^\infty}\,dt = \infty.
+\]
+Moreover,
+\[
+  \sup_{0 \le t < T_*} \lVert u(t) \rVert_{L^\infty} < \infty,
+  \qquad
+  \lim_{t \uparrow T_*} |\operatorname{curl} u(t,0)| = \infty.
+\]
+For every compact $K \subset \mathbb{T}^3 \setminus \{0\}$ and every integer
+$m \ge 0$, both $u(t)$ and $\partial_t u(t)$ converge in $C^m(K)$ as
+$t \uparrow T_*$.
+\end{quote}
+
+Read it as four assertions, because they have very different characters.
+
+First, the velocity stays bounded: $\sup_t \lVert u(t) \rVert_{L^\infty} < \infty$.
+The solution does not blow up in the velocity.
+
+Second, the vorticity at the origin diverges:
+$|\operatorname{curl} u(t,0)| \to \infty$. The singularity is concentrated at a
+single point, and it is a vorticity singularity rather than a velocity one.
+
+Third, the time integrals of the $L^\infty$ norms of $\nabla u$ and
+$\operatorname{curl} u$ diverge. This is the Beale--Kato--Majda shape: for Euler,
+a classical solution loses regularity at $T_*$ if and only if the vorticity
+integral diverges.
+
+Fourth, and most striking, the solution is as smooth as one could wish
+\emph{away from the origin}. On every compact set avoiding the origin, $u$ and
+$\partial_t u$ converge in every $C^m$ norm as $t \uparrow T_*$. So the solution
+does not become singular everywhere; it becomes singular at one point and
+converges to a smooth limit everywhere else.
+
+\section{Craik--Criminale waves as building blocks}
+
+The construction is a multiscale one, and its building block is an exact
+solution of the Euler equations that has been known since 1978.
+
+\begin{definition}
+A \emph{Craik--Criminale wave} is an exact solution of the Euler equations in
+which the velocity is a sum of a spatially uniform straining flow and a single
+plane wave whose wave vector is stretched by that flow. Its vorticity is linear
+in the coordinates.
+\end{definition}
+
+That last property is what makes these waves usable. A solution whose vorticity
+is linear in space can be computed exactly, and its gradient is a constant
+matrix, which is precisely the object that the multiscale construction needs in
+order to amplify the next scale.
+
+\section{The multi-scale construction}
+
+The paper describes the mechanism in a paragraph, and it is worth quoting
+because it is the clearest account of how the result is reached:
+
+\begin{quote}
+\small
+We construct a sequence of smooth approximate solutions of the Euler equations
+whose residuals tend to zero. The sequence converges in every spatial $C^m$
+norm, uniformly on compact time intervals before $T_*$, to a solution of the Euler
+equations.
+
+At each step in the sequence we add an oscillation at a higher frequency,
+localized near the origin and initially small in velocity. The velocity gradient
+of the preceding scales amplifies the new oscillation, whose gradient in turn
+drives the growth of the next one. The growth intervals have finite total length.
+\end{quote}
+
+The idea is an amplification cascade. Each new oscillation is inserted small, at
+a higher frequency and localized near the origin. The gradient of what is
+already there stretches it, so its gradient grows; that gradient then stretches
+the next oscillation. Because the growth intervals have finite total length, the
+cascade reaches infinite vorticity in finite time rather than asymptotically.
+
+Two features distinguish this from the surrounding literature. The construction
+follows the approach of Córdoba and Martínez-Zoroa, who obtained singularities for
+the \emph{forced} Euler equations and for forced incompressible porous-medium
+flow. The difficulty in the unforced case is that the forcing cannot simply be
+dropped: one has to choose the initial velocity at each step so that the limiting
+solution satisfies the unforced equations. The paper's phrase is that it uses
+Craik--Criminale waves as building blocks and chooses the initial velocity at
+each step so that the limiting solution is unforced.
+
+\begin{deeper}
+The relation to the neighbouring results is worth stating precisely, because the
+headline ``finite-time Euler singularity'' has been claimed in several different
+forms. Elgindi constructed finite-time blow-up on $\mathbb{R}^3$ from
+$C^{1,\alpha_0}$ data, and Elgindi, Ghoul and Masmoudi obtained stable locally
+self-similar blow-up for finite-energy data in that regularity class. Chen and Hou
+prove nearly self-similar blow-up from smooth axisymmetric data in a periodic
+cylinder \emph{with boundary}, using computer-assisted estimates. The theorem
+here is the first of its kind for smooth periodic data on the torus with no
+boundary and no forcing --- and it is exactly the setting in which the classical
+local theory gives a unique maximal smooth solution, so there is no ambiguity
+about which solution is being discussed.
+\end{deeper}
+
+\section{Terminal smoothness away from the origin}
+
+The fourth assertion of Theorem 1.1 --- convergence in $C^m(K)$ off the origin ---
+is the most surprising, and it has its own auxiliary note.
+
+\begin{quote}
+\small
+\textbf{Remark 1.2.} The solution in Theorem 1.1 may be chosen so that it extends
+smoothly in space and time through $T_*$ away from the origin. A proof is given
+in the auxiliary note.
+\end{quote}
+
+So the solution can be continued \emph{through} the singular time everywhere
+except at the origin. In the terminology of the field, the singularity is a point
+singularity rather than a global breakdown. This is what makes the construction
+delicate: the approximate solutions have to be arranged so that nothing goes wrong
+away from the concentration point, and the auxiliary note supplies the estimates
+that do it.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-euler-multiscale.png}
+\caption{The multi-scale construction. Oscillations are inserted at successively
+higher frequencies, localized near the origin and initially small in velocity.
+The gradient of the preceding scales amplifies each new oscillation, and the
+growth intervals have finite total length, so the vorticity at the origin reaches
+infinity in finite time while the velocity stays bounded. Schematic.}
+\label{fig:euler-multiscale}
+\end{figure}
+
+\begin{takeaway}
+The claim is that smooth, periodic, unforced initial data exist for which the
+Euler solution develops a point singularity in finite time, with bounded
+velocity, unbounded vorticity at the origin, and a smooth limit everywhere else.
+The mechanism is a Craik--Criminale amplification cascade across scales. The
+paper's Propositions 8.1, 8.2 and 8.4 together with Corollary 8.3 prove it.
+\end{takeaway}
